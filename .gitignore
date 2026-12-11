@@ -7,3 +7,7 @@ dist/
 *.egg-info/
 .env
 .DS_Store
+
+# Supabase CLI
+supabase/.branches
+supabase/.temp
