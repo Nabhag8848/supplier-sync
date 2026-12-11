@@ -1,0 +1,16 @@
+[project]
+name = "supplier-sync"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = ["api"]
+
+[tool.uv.sources]
+api = { workspace = true }
+
+[tool.uv.workspace]
+members = ["packages/*"]
+
+[tool.fastapi]
+entrypoint = "api.main:app"
