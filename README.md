@@ -4,6 +4,8 @@ Keep your product catalog in sync with external suppliers: pull paginated catalo
 
 Built as a **Backend Developer technical assessment** — Python 3.12, FastAPI, Supabase/Postgres, no frontend. Full requirements: [assessment-spec.md](.agents/skills/supplier-sync-assessment/references/assessment-spec.md).
 
+> **Note:** This repo was finished in a hurry while I caught up with fever over a weekend; it is not the complete design I would lead with for production incremental sync. For the backfill + incremental model I actually intended—resumable per-connection sync state, oldest-first initial pagination, anchoring `last_successful_sync_time` before `updated_since`-style incremental runs, and recovery after disconnect mid-backfill—see [quickbooks-integration](https://github.com/Nabhag8848/quickbooks-integration) ([`reference.md`](https://github.com/Nabhag8848/quickbooks-integration/blob/main/reference.md)). **supplier-sync** here is a full-catalog fetch → queue → newer-wins upsert path without persisted cursors or supplier-side incremental filters yet.
+
 ---
 
 ## At a glance
@@ -34,12 +36,12 @@ Root `.env` is required for the database, queue, engine, and worker. The main AP
 
 **Run the stack locally** (four terminals):
 
-| Command                                          | Port | Role                          |
-| ------------------------------------------------ | ---- | ----------------------------- |
-| `uv run --package supplier_api supplier-api-dev` | 8001 | Mock external supplier        |
-| `uv run --package engine engine-dev`             | —    | Fetch catalog pages → enqueue |
-| `uv run --package worker worker-dev`             | —    | Dequeue → upsert → archive    |
-| `uv run --package api api-dev`                   | 8000 | REST API (`/docs`)            |
+| Command                                          | Port | Role                                                                                      |
+| ------------------------------------------------ | ---- | ----------------------------------------------------------------------------------------- |
+| `uv run --package supplier_api supplier-api-dev` | 8001 | Mock external supplier ([`supplier_api`](packages/supplier_api/src/supplier_api/main.py)) |
+| `uv run --package engine engine-dev`             | —    | Fetch catalog pages → enqueue ([`engine`](packages/engine/src/engine/run.py))             |
+| `uv run --package worker worker-dev`             | —    | Dequeue → upsert → archive ([`worker`](packages/worker/src/worker/run.py))                |
+| `uv run --package api api-dev`                   | 8000 | REST API ([`api`](packages/api/src/api/main.py), `/docs`)                                 |
 
 **Smoke checks**
 
@@ -103,7 +105,7 @@ flowchart TB
 
 ### Import sequence
 
-One scheduled engine run walks the full catalog (or until a non-retryable error). Each product on each page becomes one queue message. The worker processes messages in batches, applies the database upsert rules, then archives messages with outcome metadata.
+One scheduled engine run walks the full catalog (or until a non-retryable error). Each product on each page becomes one queue message ([`fetch_enqueue`](packages/engine/src/engine/fetch_enqueue.py) → [`PgmqQueue.send_ingest_batch`](packages/queue/src/supplier_queue/pgmq.py)). The worker processes messages in batches ([`worker.tick`](packages/worker/src/worker/tick.py)), applies the database upsert rules, then archives messages with outcome metadata ([`archive_ingest_batch`](supabase/migrations/20261213160500_pgmq_public_archive_ingest_batch.sql)).
 
 ```mermaid
 sequenceDiagram
@@ -130,27 +132,27 @@ sequenceDiagram
 
 ### Responsibilities
 
-| Layer               | Responsibility                                                             |
-| ------------------- | -------------------------------------------------------------------------- |
-| **Shared contract** | Single definition of supplier JSON, enums, and queue payload shape         |
-| **Mock supplier**   | In-memory catalog, pagination, configurable failure scenarios for dev/test |
-| **Import engine**   | HTTP client with 429/503 handling, pagination, enqueue validated rows      |
-| **Queue**           | Durable buffer; visibility timeout enables redelivery after worker crash   |
-| **Worker**          | Batch read, call upsert RPC, log skips, archive with outcomes              |
-| **Database**        | Schema, uniqueness, newer-wins upsert in one RPC (not app-scattered logic) |
-| **REST API**        | Operator/customer HTTP surface on top of stored products                   |
+| Layer               | Responsibility                                                             | Code                                                                                                                                                                        |
+| ------------------- | -------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Shared contract** | Single definition of supplier JSON, enums, and queue payload shape         | [`supplier`](packages/supplier/src/supplier/models/products.py) · [`SupplierIngestMessage`](packages/supplier/src/supplier/models/ingest.py)                                |
+| **Mock supplier**   | In-memory catalog, pagination, configurable failure scenarios for dev/test | [`supplier_api`](packages/supplier_api/src/supplier_api/routers/search.py) · [`scenarios`](packages/supplier_api/src/supplier_api/mock/scenarios.py)                        |
+| **Import engine**   | HTTP client with 429/503 handling, pagination, enqueue validated rows      | [`SupplierSearchFetcher`](packages/engine/src/engine/supplier_http.py) · [`fetch_enqueue`](packages/engine/src/engine/fetch_enqueue.py)                                     |
+| **Queue**           | Durable buffer; visibility timeout enables redelivery after worker crash   | [`PgmqQueue`](packages/queue/src/supplier_queue/pgmq.py) · [PGMQ migrations](supabase/migrations/20261213153000_supabase_queues_supplier_ingest.sql)                        |
+| **Worker**          | Batch read, call upsert RPC, log skips, archive with outcomes              | [`worker.tick`](packages/worker/src/worker/tick.py)                                                                                                                         |
+| **Database**        | Schema, uniqueness, newer-wins upsert in one RPC (not app-scattered logic) | [`products` DDL](supabase/migrations/20261213141300_create_products.sql) · [`upsert_products_batch`](supabase/migrations/20261213160400_products_upsert_batch_outcomes.sql) |
+| **REST API**        | Operator/customer HTTP surface on top of stored products                   | [`GET /product/{id}`](packages/api/src/api/routers/product.py) · [`ProductRepository`](packages/db/src/db/repositories/product_repository.py)                               |
 
 ### Runtime behavior (edge cases)
 
-| Situation                         | What happens                                                                                                                                 |
-| --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| Same external ID imported again   | Compare supplier `updated_at`: update if newer, skip if identical or older                                                                   |
-| Two workers race on one product   | Postgres conflict + newer-wins; loser gets explicit skip outcome                                                                             |
-| Supplier returns 429              | Wait per `Retry-After`, retry same page                                                                                                      |
-| Supplier returns 503              | Retry up to 3 times per page, then abort fetch with logged error                                                                             |
-| Worker dies before archive        | Message becomes visible again; upsert remains safe on redelivery                                                                             |
-| Invalid row mixed with valid rows | **In progress** — today a bad row can abort a page at enqueue; we will validate in the **worker** and skip bad rows while upserting the rest |
-| Import “job”                      | **By design** — recurring engine schedule is the import run; no separate job table or status HTTP API for this submission                    |
+| Situation                         | What happens                                                                                                                                                        |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Same external ID imported again   | Compare supplier `updated_at`: update if newer, skip if identical or older                                                                                          |
+| Two workers race on one product   | Postgres conflict + newer-wins; loser gets explicit skip outcome ([`upsert_products_batch`](supabase/migrations/20261213160400_products_upsert_batch_outcomes.sql)) |
+| Supplier returns 429              | Wait per `Retry-After`, retry same page ([`supplier_http`](packages/engine/src/engine/supplier_http.py))                                                            |
+| Supplier returns 503              | Retry up to 3 times per page, then abort fetch with logged error ([`supplier_http`](packages/engine/src/engine/supplier_http.py))                                   |
+| Worker dies before archive        | Message becomes visible again; upsert remains safe on redelivery                                                                                                    |
+| Invalid row mixed with valid rows | **In progress** — today a bad row can abort a page at enqueue; we will validate in the **worker** and skip bad rows while upserting the rest                        |
+| Import “job”                      | **By design** — recurring engine schedule is the import run; no separate job table or status HTTP API for this submission                                           |
 
 **Natural key today:** supplier ID + supplier’s product ID (`source_id`). **Target:** organisation + supplier + external ID, enforced in Postgres and RLS (see Roadmap).
 
@@ -158,7 +160,7 @@ sequenceDiagram
 
 ## Data model
 
-All application tables live in the PostgreSQL schema `supplier_sync` (exposed through Supabase/PostgREST per `supabase/config.toml`).
+All application tables live in the PostgreSQL schema `supplier_sync` (exposed through Supabase/PostgREST per [`supabase/config.toml`](supabase/config.toml)).
 
 ### Entity relationship
 
@@ -186,9 +188,11 @@ erDiagram
 
 ### `suppliers`
 
-Manufacturer/brand registry (seeded for local dev — Logitech, Samsung, Nike, etc.). The import engine attaches a configured supplier ID to every fetched row because external catalog JSON does not include it.
+Manufacturer/brand registry (seeded for local dev — Logitech, Samsung, Nike, etc. in [`supabase/seed.sql`](supabase/seed.sql)). Schema: [`create_suppliers`](supabase/migrations/20261213142000_create_suppliers.sql). The import engine attaches a configured supplier ID to every fetched row because external catalog JSON does not include it ([`ENGINE_SUPPLIER_ID`](packages/engine/src/engine/settings.py) / [`LOGITECH_SUPPLIER_ID`](packages/supplier/src/supplier/seed_ids.py)).
 
 ### `products`
+
+DDL and constraints: [`create_products`](supabase/migrations/20261213141300_create_products.sql).
 
 | Column                                      | Meaning                                                         |
 | ------------------------------------------- | --------------------------------------------------------------- |
@@ -203,16 +207,18 @@ Manufacturer/brand registry (seeded for local dev — Logitech, Samsung, Nike, e
 
 ### Queue message (conceptual)
 
-Each queued unit carries:
+Type definition: [`SupplierIngestMessage`](packages/supplier/src/supplier/models/ingest.py). Each queued unit carries:
 
 - **Supplier ID** (internal UUID)
-- **Product snapshot** — same fields as the supplier search API (`id`, `name`, `price`, category, availability, `created_at`, `updated_at`)
+- **Product snapshot** — same fields as the supplier search API (`id`, `name`, `price`, category, availability, `created_at`, `updated_at`; see [`SupplierProduct`](packages/supplier/src/supplier/models/products.py))
 
 After processing, archive metadata can include upsert **outcome** and **skip_reason** (for stale/identical/conflict cases).
 
 ### Upsert outcomes
 
-The `upsert_products_batch` database function processes a batch atomically and returns per-row results:
+Product **upserts are database work**: the worker does not loop `INSERT`/`UPDATE` in Python. It calls `ProductRepository.upsert_many`, which RPCs `supplier_sync.upsert_products_batch` with a JSON array of rows. All newer-wins logic (`INSERT` … `ON CONFLICT`, compare `source_updated_at`, per-row outcomes) lives in that Postgres function — see [`supabase/migrations/20261213160400_products_upsert_batch_outcomes.sql`](supabase/migrations/20261213160400_products_upsert_batch_outcomes.sql). The thin client wrapper (row shaping + parsing the RPC result) is in [`packages/db/src/db/repositories/product_repository.py`](packages/db/src/db/repositories/product_repository.py).
+
+`upsert_products_batch` processes each batch atomically and returns per-row results:
 
 | Outcome             | Meaning                                                             |
 | ------------------- | ------------------------------------------------------------------- |
@@ -235,7 +241,7 @@ Skip reasons are stable strings (e.g. `incoming_source_updated_at_older_than_exi
 | `GET`  | `/health`               | Liveness                                        |
 | `GET`  | `/product/{product_id}` | Stored product by internal UUID; 404 if missing |
 
-OpenAPI: `http://127.0.0.1:8000/docs`
+Handler: [`product.py`](packages/api/src/api/routers/product.py). Response shape: [`ProductResponse`](packages/api/src/api/schemas/product.py). OpenAPI: `http://127.0.0.1:8000/docs`
 
 **Authentication (target):** Supabase user JWT on each request, publishable Supabase client, queries scoped by RLS. **Today:** the API uses trusted server credentials for local development; we will switch to user-scoped clients before tenancy ships.
 
@@ -250,7 +256,7 @@ We do not expose “start import” or “import status” HTTP endpoints — im
 
 OpenAPI: `http://127.0.0.1:8001/docs`
 
-**Scenarios** (query param or `SUPPLIER_API_DEFAULT_SCENARIO`): `normal`, `empty`, `invalid_rows`, `transient_503`, `transient_429`, `multi_page`. See `.env.example` for transient failure budget.
+Search implementation: [`product_search`](packages/supplier_api/src/supplier_api/services/product_search.py). **Scenarios** (query param or `SUPPLIER_API_DEFAULT_SCENARIO`): `normal`, `empty`, `invalid_rows`, `transient_503`, `transient_429`, `multi_page` — defined in [`mock/scenarios`](packages/supplier_api/src/supplier_api/mock/scenarios.py) and [`mock/transient`](packages/supplier_api/src/supplier_api/mock/transient.py). See [`.env.example`](.env.example) for transient failure budget.
 
 ### Supplier JSON ↔ stored product
 
@@ -265,7 +271,7 @@ OpenAPI: `http://127.0.0.1:8001/docs`
 
 ## Configuration
 
-Key variables in repo-root `.env` (see `.env.example` for full list):
+Key variables in repo-root `.env` (see [`.env.example`](.env.example) for full list; per-package defaults in [`engine/settings`](packages/engine/src/engine/settings.py), [`worker/settings`](packages/worker/src/worker/settings.py), [`queue/settings`](packages/queue/src/supplier_queue/settings.py), [`db/settings`](packages/db/src/db/settings.py), [`supplier_api/settings`](packages/supplier_api/src/supplier_api/config/settings.py)):
 
 | Variable                                                                   | Used by                | Purpose                                               |
 | -------------------------------------------------------------------------- | ---------------------- | ----------------------------------------------------- |
@@ -277,25 +283,25 @@ Key variables in repo-root `.env` (see `.env.example` for full list):
 | `API_PORT`, `SUPPLIER_API_PORT`                                            | api, supplier_api      | Dev server ports                                      |
 | `SUPPLIER_API_CATALOG_SIZE`, `SUPPLIER_API_*_SCENARIO`                     | supplier_api           | Catalog size and default test behavior                |
 
-Default engine supplier matches **Logitech** in `supabase/seed.sql` (`…440001`).
+Default engine supplier matches **Logitech** in [`supabase/seed.sql`](supabase/seed.sql) (`…440001`).
 
 ---
 
 ## Repository layout
 
-| Path                    | Purpose                              |
-| ----------------------- | ------------------------------------ |
-| `packages/supplier`     | Shared models, enums, test factories |
-| `packages/supplier_api` | Mock supplier FastAPI app            |
-| `packages/engine`       | Supplier HTTP fetch + enqueue        |
-| `packages/queue`        | PGMQ client wrapper                  |
-| `packages/worker`       | Queue consumer + upsert              |
-| `packages/db`           | Supabase settings and repositories   |
-| `packages/api`          | Main FastAPI app                     |
-| `supabase/migrations/`  | Schema, queue, upsert RPC, grants    |
-| `supabase/seed.sql`     | Dev supplier names + UUIDs           |
+| Path                                                                      | Purpose                              |
+| ------------------------------------------------------------------------- | ------------------------------------ |
+| [`packages/supplier`](packages/supplier/src/supplier/__init__.py)         | Shared models, enums, test factories |
+| [`packages/supplier_api`](packages/supplier_api/src/supplier_api/main.py) | Mock supplier FastAPI app            |
+| [`packages/engine`](packages/engine/src/engine/run.py)                    | Supplier HTTP fetch + enqueue        |
+| [`packages/queue`](packages/queue/src/supplier_queue/pgmq.py)             | PGMQ client wrapper                  |
+| [`packages/worker`](packages/worker/src/worker/run.py)                    | Queue consumer + upsert              |
+| [`packages/db`](packages/db/src/db/client.py)                             | Supabase settings and repositories   |
+| [`packages/api`](packages/api/src/api/main.py)                            | Main FastAPI app                     |
+| [`supabase/migrations/`](supabase/migrations/)                            | Schema, queue, upsert RPC, grants    |
+| [`supabase/seed.sql`](supabase/seed.sql)                                  | Dev supplier names + UUIDs           |
 
-Per-package notes: `packages/*/README.md`.
+Per-package notes: [`api`](packages/api/README.md) · [`db`](packages/db/README.md) · [`engine`](packages/engine/README.md) · [`queue`](packages/queue/README.md) · [`supplier`](packages/supplier/README.md) · [`supplier_api`](packages/supplier_api/README.md) · [`worker`](packages/worker/README.md). Contributor map: [`AGENTS.md`](AGENTS.md).
 
 ---
 
@@ -338,7 +344,7 @@ Written for a reviewer who has not opened the repository. Where something is not
 
 We run a standalone HTTP service that behaves like an external supplier catalog. It exposes a searchable, paginated product list. Our import side pulls that catalog page by page, using continuation tokens until there are no more results. Pagination, catalog size, and failure modes (rate limits, temporary outages, deliberately bad rows) are all configurable for local development and testing.
 
-The fetcher and the mock API share the same product shape—ID, name, price, category, availability, and supplier timestamps—so we are not guessing field meanings at import time.
+The fetcher and the mock API share the same product shape—ID, name, price, category, availability, and supplier timestamps—so we are not guessing field meanings at import time ([`SupplierProduct`](packages/supplier/src/supplier/models/products.py), mock [`search`](packages/supplier_api/src/supplier_api/routers/search.py), engine [`SupplierSearchFetcher`](packages/engine/src/engine/supplier_http.py)).
 
 **How we validate each record**
 
@@ -364,7 +370,7 @@ We treat “this product for this customer from this supplier” as one logical 
 
 **Newer data wins; stale or identical data does not overwrite**
 
-Each upsert compares the supplier’s `updated_at` on the incoming row with what we already have. If the incoming snapshot is newer, we insert or update. If it is the same age, we skip and mark it as unchanged. If it is older, we skip and keep the row we already trust. All of this happens in one database operation per batch so the rules are consistent for every worker.
+Each upsert compares the supplier’s `updated_at` on the incoming row with what we already have. If the incoming snapshot is newer, we insert or update. If it is the same age, we skip and mark it as unchanged. If it is older, we skip and keep the row we already trust. All of this happens in one database operation per batch ([`upsert_products_batch`](supabase/migrations/20261213160400_products_upsert_batch_outcomes.sql) via [`ProductRepository.upsert_many`](packages/db/src/db/repositories/product_repository.py)) so the rules are consistent for every worker.
 
 **Overlapping or concurrent imports**
 
@@ -382,9 +388,9 @@ HTTP failures are classified so callers know what happened: unexpected status co
 
 **Retries for transient problems**
 
-Rate limiting (HTTP 429) is handled by waiting for the supplier’s `Retry-After` guidance (with a short default if the header is missing), then requesting the same page again.
+Rate limiting (HTTP 429) is handled by waiting for the supplier’s `Retry-After` guidance (with a short default if the header is missing), then requesting the same page again ([`SupplierSearchFetcher`](packages/engine/src/engine/supplier_http.py)).
 
-Temporary unavailability (HTTP 503) is retried a small fixed number of times per page before we give up on that page and surface a clear error.
+Temporary unavailability (HTTP 503) is retried a small fixed number of times per page before we give up on that page and surface a clear error (same module; covered in [`test_supplier_http`](packages/engine/tests/test_supplier_http.py)).
 
 We do not retry arbitrary error statuses; those are treated as requiring human or integration attention.
 
@@ -396,7 +402,7 @@ We do not retry arbitrary error statuses; those are treated as requiring human o
 
 **What we track per import**
 
-We deliberately treat **a scheduled engine run** as the import unit, not a user-triggered job record. Each tick fetches pages for the configured supplier and enqueues one message per product. We do not store `Pending` / `Processing` / `Completed` rows in Postgres for this submission. Observability comes from engine and worker logs, plus per-message outcome metadata when queue work is archived.
+We deliberately treat **a scheduled engine run** as the import unit, not a user-triggered job record. Each tick fetches pages for the configured supplier and enqueues one message per product ([`engine.run`](packages/engine/src/engine/run.py), [`fetch_enqueue`](packages/engine/src/engine/fetch_enqueue.py)). We do not store `Pending` / `Processing` / `Completed` rows in Postgres for this submission. Observability comes from engine and worker logs, plus per-message outcome metadata when queue work is archived ([`build_ingest_archive_records`](packages/worker/src/worker/tick.py)).
 
 **Status API for authorized callers**
 
@@ -424,7 +430,7 @@ Not implemented yet. Once RLS and JWT wiring are in place, we will add tests tha
 
 **Test coverage**
 
-We automated tests around the mock supplier (including failure scenarios), the fetch client’s retry behavior, queue send/read/archive, mapping into the database upsert contract, the worker’s batch flow, shared validation on message shapes, and the product read API (success, not found, bad ID). Still to add: Postgres integration tests for duplicate/stale outcomes, worker-side invalid-row skips, and cross-organisation denial once RLS ships.
+We automated tests around the mock supplier ([`supplier_api/tests`](packages/supplier_api/tests/test_search.py)), the fetch client’s retry behavior ([`engine/tests/test_supplier_http.py`](packages/engine/tests/test_supplier_http.py)), queue send/read/archive ([`queue/tests`](packages/queue/tests/test_integration_pgmq.py)), mapping into the database upsert contract ([`db/tests/test_product_repository.py`](packages/db/tests/test_product_repository.py)), the worker’s batch flow ([`worker/tests/test_tick.py`](packages/worker/tests/test_tick.py)), shared validation on message shapes ([`supplier/tests`](packages/supplier/tests/test_ingest_message.py)), and the product read API ([`api/tests/test_product.py`](packages/api/tests/test_product.py)). Still to add: Postgres integration tests for duplicate/stale outcomes, worker-side invalid-row skips, and cross-organisation denial once RLS ships.
 
 **Background imports in production**
 
