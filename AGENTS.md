@@ -32,6 +32,7 @@ No frontend.
 | `packages/db`           | Supabase helpers, DB-oriented tests                                                         |
 | `packages/queue`        | Shared `PgmqQueue` (API enqueue + worker dequeue) over `pgmq_public`                        |
 | `packages/engine`       | Fetch supplier catalog → enqueue; `ENGINE_SUPPLIER_ID` (default Logitech seed UUID)         |
+| `packages/worker`       | PGMQ dequeue worker (`WORKER_BATCH_SIZE`, print/archive v0)                                 |
 | `supabase/migrations/`  | Versioned DDL, RLS policies                                                                 |
 | `supabase/seed.sql`     | Dev seed data (runs on `supabase db reset`)                                                 |
 
@@ -55,6 +56,9 @@ uv run --package supplier_api supplier-api-dev
 
 # Import engine (fetch supplier → PGMQ enqueue)
 uv run --package engine engine-dev
+
+# Ingest worker (PGMQ read → print → archive)
+uv run --package worker worker-dev
 
 uv run --package api pytest packages/api/tests
 uv run --package supplier_api pytest packages/supplier_api/tests

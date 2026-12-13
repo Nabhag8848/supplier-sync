@@ -35,6 +35,7 @@ Deploy to cloud: `supabase login` → `supabase link` → `supabase db push --re
 | `packages/supplier_api` | Mock external supplier API (separate process/port)          |
 | `packages/queue`        | PGMQ client (`SupplierIngestMessage` / `send_ingest`)       |
 | `packages/engine`       | Fetch/enqueue engine (`uv run --package engine engine-dev`) |
+| `packages/worker`       | Ingest worker (`uv run --package worker worker-dev`)        |
 
 ## API (`packages/api`)
 
@@ -66,3 +67,12 @@ uv run --package engine pytest packages/engine/tests
 ```
 
 Needs `SUPPLIER_BASE_URL`, `SUPABASE_SECRET_KEY`, and `SUPPLIER_QUEUE_*` in `.env` when enqueueing to local PGMQ.
+
+## Ingest worker (`packages/worker`)
+
+```bash
+uv run --package worker worker-dev
+uv run --package worker pytest packages/worker/tests
+```
+
+Uses `WORKER_BATCH_SIZE` (default 10) and `SUPPLIER_QUEUE_*` / `SUPABASE_SECRET_KEY` from `.env`.

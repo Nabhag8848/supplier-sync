@@ -9,7 +9,7 @@ dependencies = ["api"]
 [tool.uv.sources]
 api = { workspace = true }
 
-# Workspace env: copy `.env.example` → `.env` here. `packages/db` and `packages/queue`
-# resolve this directory via `db._paths.repo_root()` (uv workspace root, not Supabase CLI).
+# Workspace env: copy `.env.example` → `.env` here. `packages/db`, `packages/queue`,
+# `packages/engine`, and `packages/worker` resolve this via `db._paths.repo_root()`.
 [tool.uv.workspace]
 members = ["packages/*"]
