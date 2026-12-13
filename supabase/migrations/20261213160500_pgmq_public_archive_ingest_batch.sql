@@ -10,8 +10,8 @@ DECLARE
   rec jsonb;
   msg_id bigint;
   qtable text := pgmq.format_table_name(queue_name, 'q');
-  processing jsonb;
-  archived_ids bigint[] := ARRAY[]::bigint;
+  row_metadata jsonb;
+  archived_ids bigint[] := '{}'::bigint[];
 BEGIN
   IF records IS NULL OR jsonb_array_length(records) = 0 THEN
     RETURN;
@@ -20,7 +20,7 @@ BEGIN
   FOR rec IN SELECT value FROM jsonb_array_elements(records) AS t(value)
   LOOP
     msg_id := (rec->>'message_id')::bigint;
-    processing := jsonb_strip_nulls(
+    row_metadata := jsonb_strip_nulls(
       jsonb_build_object(
         'outcome', rec->>'outcome',
         'skip_reason', rec->>'skip_reason',
@@ -33,15 +33,19 @@ BEGIN
     EXECUTE format(
       $q$
       UPDATE pgmq.%I
-      SET message = message || jsonb_build_object('ingest_processing', $2::jsonb)
+      SET message = message || jsonb_build_object('metadata', $2::jsonb)
       WHERE msg_id = $1
       $q$,
       qtable
     )
-    USING msg_id, processing;
+    USING msg_id, row_metadata;
 
     archived_ids := archived_ids || msg_id;
   END LOOP;
+
+  IF coalesce(array_length(archived_ids, 1), 0) = 0 THEN
+    RETURN;
+  END IF;
 
   RETURN QUERY SELECT * FROM pgmq.archive(queue_name, archived_ids);
 END;
