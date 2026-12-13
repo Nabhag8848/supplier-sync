@@ -8,6 +8,10 @@ Built as a **Backend Developer technical assessment** — Python 3.12, FastAPI, 
 
 ---
 
+<img width="1656" height="1173" alt="Screenshot 2026-12-14 at 12 41 30 AM" src="https://github.com/user-attachments/assets/540b6181-e238-46db-b972-c01b73366fc7" />
+<img width="1515" height="1173" alt="Screenshot 2026-12-14 at 12 39 05 AM" src="https://github.com/user-attachments/assets/158f8201-a390-4570-9455-f470e26ce771" />
+
+
 ## At a glance
 
 |                 |                                                                                                       |
