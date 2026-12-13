@@ -1,4 +1,9 @@
-from supplier.models.ingest import SupplierIngestMessage
+from supplier.models.ingest import IngestProcessingRecord, SupplierIngestMessage
 from supplier.models.products import ProductSearchResponse, SupplierProduct
 
-__all__ = ["ProductSearchResponse", "SupplierIngestMessage", "SupplierProduct"]
+__all__ = [
+    "IngestProcessingRecord",
+    "ProductSearchResponse",
+    "SupplierIngestMessage",
+    "SupplierProduct",
+]

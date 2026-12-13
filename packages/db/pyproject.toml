@@ -9,15 +9,19 @@ authors = [
 requires-python = ">=3.12"
 dependencies = [
     "pydantic-settings>=2.16.4",
+    "supplier",
     "supabase>=2.34.1",
 ]
 
-[build-system]
-requires = ["uv_build>=0.13.14,<0.14"]
-build-backend = "uv_build"
+[tool.uv.sources]
+supplier = { workspace = true }
 
 [dependency-groups]
 dev = [
     "pytest>=9.2.0",
     "ruff>=0.17.7",
 ]
+
+[build-system]
+requires = ["uv_build>=0.13.14,<0.14"]
+build-backend = "uv_build"

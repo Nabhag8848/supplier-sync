@@ -14,9 +14,10 @@ from supplier.models import SupplierIngestMessage
 class FakeQueue:
     sent: list[SupplierIngestMessage] = field(default_factory=list)
 
-    async def send_ingest(self, message: SupplierIngestMessage) -> int:
-        self.sent.append(message)
-        return len(self.sent)
+    async def send_ingest_batch(self, messages: list[SupplierIngestMessage]) -> list[int]:
+        start = len(self.sent) + 1
+        self.sent.extend(messages)
+        return list(range(start, start + len(messages)))
 
 
 @pytest.mark.asyncio

@@ -5,6 +5,7 @@ description = "PGMQ ingest worker (dequeue and process supplier catalog messages
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
+    "db",
     "pydantic>=2.12.0",
     "pydantic-settings>=2.16.4",
     "queue",
@@ -15,6 +16,7 @@ dependencies = [
 worker-dev = "worker.cli:dev"
 
 [tool.uv.sources]
+db = { workspace = true }
 queue = { workspace = true }
 supplier = { workspace = true }
 

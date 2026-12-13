@@ -33,15 +33,19 @@ async def fetch_and_enqueue(
 
         response = await http.get(SEARCH_PATH, params=params)
         body = response.json()
+        page_messages: list[SupplierIngestMessage] = []
         for item in body["items"]:
-            # Coerce JSON scalars to model field types (enums, Decimal, datetime) before
-            # model_dump in send_ingest; worker still owns skip/business validation.
+            # Coerce JSON scalars to model field types before queue dump; worker owns
+            # business validation / skip accounting.
             product = SupplierProduct.model_validate(item)
-            message = SupplierIngestMessage.from_search_item(
-                supplier_id=settings.supplier_id,
-                item=product,
+            page_messages.append(
+                SupplierIngestMessage.from_search_item(
+                    supplier_id=settings.supplier_id,
+                    item=product,
+                ),
             )
-            msg_id = await queue.send_ingest(message)
+        msg_ids = await queue.send_ingest_batch(page_messages)
+        for msg_id, message in zip(msg_ids, page_messages, strict=True):
             log_enqueued(msg_id=msg_id, message=message)
 
         page_token = body.get("next_page_token")
