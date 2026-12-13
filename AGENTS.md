@@ -46,11 +46,11 @@ uv sync --all-packages --all-groups
 cp .env.example .env   # fill keys after supabase start — needed for packages/db
 supabase db reset      # migrations
 
-# API (main app, port 8000 — `uv run --package api dev`)
-uv run --package api dev
+# API (main app, port 8000 — `uv run --package api api-dev`)
+uv run --package api api-dev
 
-# Mock external supplier (port 8001 — `uv run --package supplier_api dev`; SUPPLIER_BASE_URL in .env)
-uv run --package supplier_api dev
+# Mock external supplier (port 8001 — `uv run --package supplier_api supplier-api-dev`; SUPPLIER_BASE_URL in .env)
+uv run --package supplier_api supplier-api-dev
 
 uv run --package api pytest packages/api/tests
 uv run --package supplier_api pytest packages/supplier_api/tests

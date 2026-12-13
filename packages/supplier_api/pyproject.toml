@@ -15,11 +15,11 @@ dependencies = [
 db = { workspace = true }
 supplier = { workspace = true }
 
+[project.scripts]
+supplier-api-dev = "supplier_api.cli:dev"
+
 [tool.fastapi]
 entrypoint = "supplier_api.main:app"
-
-[tool.uv.scripts]
-dev = "fastapi dev --port 8001"
 
 [dependency-groups]
 dev = [

@@ -12,6 +12,8 @@ For Supabase / `packages/db` only: `cp .env.example .env` and fill keys after `s
 
 Plain `uv sync` only syncs the root project; use `--all-packages --all-groups` for api/db dev tools.
 
+Dev servers use `[project.scripts]` with **unique** names per workspace member (`api-dev`, `supplier-api-dev`), not `[tool.uv.scripts]` (uv has no task runner). Two packages cannot both install a console script named `dev` into the shared `.venv`.
+
 ## Database (Supabase + versioned SQL)
 
 Schema is defined in **`supabase/migrations/`** (PostgreSQL DDL). Apply locally:
@@ -35,7 +37,7 @@ Deploy to cloud: `supabase login` → `supabase link` → `supabase db push --re
 ## API (`packages/api`)
 
 ```bash
-uv run --package api dev                 # port 8000 (see API_PORT in .env.example)
+uv run --package api api-dev             # port 8000 (API_PORT in .env); or: python -m api
 uv run --package api pytest packages/api/tests
 uv run --package db pytest packages/db/tests
 ```
@@ -47,7 +49,7 @@ uv run --package db pytest packages/db/tests
 Separate port **8001** (`SUPPLIER_API_PORT` in `.env.example`):
 
 ```bash
-uv run --package supplier_api dev        # port 8001
+uv run --package supplier_api supplier-api-dev   # port 8001 (SUPPLIER_API_PORT); or: python -m supplier_api
 # SUPPLIER_BASE_URL=http://127.0.0.1:8001 in .env for packages/api client (when wired)
 uv run --package supplier_api pytest packages/supplier_api/tests
 ```

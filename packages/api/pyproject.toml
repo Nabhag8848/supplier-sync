@@ -8,11 +8,12 @@ dependencies = [
     "fastapi[standard]>=0.167.0",
 ]
 
+[project.scripts]
+# Unique name — workspace installs one `.venv/bin/*` per script; both packages cannot use `dev`.
+api-dev = "api.cli:dev"
+
 [tool.fastapi]
 entrypoint = "api.main:app"
-
-[tool.uv.scripts]
-dev = "fastapi dev --port 8000"
 
 [dependency-groups]
 dev = [
