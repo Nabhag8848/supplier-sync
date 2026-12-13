@@ -13,6 +13,7 @@ src/supplier/
   enums.py             # ProductCategory, ProductAvailability
   models/
     products.py        # SupplierProduct, ProductSearchResponse
+    ingest.py          # SupplierIngestMessage (PGMQ enqueue unit)
   factories/
     _faker.py          # Shared Faker instance + fixed seed
     products.py        # SupplierProductFactory
@@ -23,7 +24,7 @@ Import from the package root or submodules:
 
 ```python
 from supplier import SupplierProduct, SupplierProductFactory
-from supplier.models import ProductSearchResponse
+from supplier.models import ProductSearchResponse, SupplierIngestMessage
 from supplier.factories import SupplierProductFactory
 ```
 

@@ -1,14 +1,9 @@
-from pydantic import BaseModel, Field
+from supplier.models import SupplierIngestMessage
 
 
-class QueuePayload(BaseModel):
-    """Minimal ingest reference (e.g. supplier external product id)."""
-
-    id: str = Field(min_length=1)
-
-
-def parse_payload(raw: object) -> QueuePayload:
-    return QueuePayload.model_validate(raw)
+def parse_payload(raw: object) -> SupplierIngestMessage:
+    """Validate a PGMQ message body as :class:`~supplier.models.SupplierIngestMessage`."""
+    return SupplierIngestMessage.model_validate(raw)
 
 
-__all__ = ["QueuePayload", "parse_payload"]
+__all__ = ["parse_payload"]

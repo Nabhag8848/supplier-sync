@@ -31,6 +31,7 @@ No frontend.
 | `packages/api`          | Product/import FastAPI app; httpx client to `SUPPLIER_BASE_URL`; API tests                  |
 | `packages/db`           | Supabase helpers, DB-oriented tests                                                         |
 | `packages/queue`        | Shared `PgmqQueue` (API enqueue + worker dequeue) over `pgmq_public`                        |
+| `packages/engine`       | Fetch supplier catalog → enqueue; `ENGINE_SUPPLIER_ID` (default Logitech seed UUID)         |
 | `supabase/migrations/`  | Versioned DDL, RLS policies                                                                 |
 | `supabase/seed.sql`     | Dev seed data (runs on `supabase db reset`)                                                 |
 

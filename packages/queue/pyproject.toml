@@ -8,10 +8,12 @@ dependencies = [
     "db",
     "pydantic>=2.12.0",
     "pydantic-settings>=2.16.4",
+    "supplier",
 ]
 
 [tool.uv.sources]
 db = { workspace = true }
+supplier = { workspace = true }
 
 [dependency-groups]
 dev = [

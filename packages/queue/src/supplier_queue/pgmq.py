@@ -7,7 +7,9 @@ from db.client import create_supabase_bypass_rls_async_client
 from db.settings import DbSettings
 from supabase import AsyncClient
 
-from supplier_queue.messages import QueuePayload, parse_payload
+from supplier.models import SupplierIngestMessage
+
+from supplier_queue.messages import parse_payload
 from supplier_queue.settings import QueueSettings, get_queue_settings
 
 
@@ -15,7 +17,7 @@ from supplier_queue.settings import QueueSettings, get_queue_settings
 class ReceivedMessage:
     message_id: int
     read_count: int
-    payload: QueuePayload
+    payload: SupplierIngestMessage
 
 
 class PgmqQueue:
@@ -42,19 +44,16 @@ class PgmqQueue:
     def queue_name(self) -> str:
         return self._settings.name
 
-    async def send(self, message: dict[str, Any]) -> int:
+    async def send_ingest(self, message: SupplierIngestMessage) -> int:
         response = await self._pgmq.rpc(
             "send",
             {
                 "queue_name": self.queue_name,
-                "message": message,
+                "message": message.model_dump(mode="json"),
                 "sleep_seconds": 0,
             },
         ).execute()
         return _first_bigint(response.data)
-
-    async def send_id(self, record_id: str) -> int:
-        return await self.send(QueuePayload(id=record_id).model_dump(mode="json"))
 
     async def read(
         self,
