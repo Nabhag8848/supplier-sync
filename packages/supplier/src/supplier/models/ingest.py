@@ -1,10 +1,21 @@
 from __future__ import annotations
 
+from datetime import datetime
 from uuid import UUID
 
 from pydantic import BaseModel, Field
 
 from supplier.models.products import SupplierProduct
+
+
+class IngestProcessingRecord(BaseModel):
+    """Worker metadata merged into the queue message body before PGMQ archive."""
+
+    outcome: str
+    skip_reason: str | None = None
+    product_id: UUID | None = None
+    incoming_source_updated_at: datetime | None = None
+    existing_source_updated_at: datetime | None = None
 
 
 class SupplierIngestMessage(BaseModel):
@@ -20,6 +31,7 @@ class SupplierIngestMessage(BaseModel):
         description="FK to ``supplier_sync.suppliers.id`` (e.g. engine ``ENGINE_SUPPLIER_ID``).",
     )
     product: SupplierProduct
+    ingest_processing: IngestProcessingRecord | None = None
 
     @classmethod
     def from_search_item(
@@ -32,4 +44,4 @@ class SupplierIngestMessage(BaseModel):
         return cls(supplier_id=supplier_id, product=item)
 
 
-__all__ = ["SupplierIngestMessage"]
+__all__ = ["IngestProcessingRecord", "SupplierIngestMessage"]

@@ -418,6 +418,7 @@ source = { editable = "packages/db" }
 dependencies = [
     { name = "pydantic-settings" },
     { name = "supabase" },
+    { name = "supplier" },
 ]
 
 [package.dev-dependencies]
@@ -430,6 +431,7 @@ dev = [
 requires-dist = [
     { name = "pydantic-settings", specifier = ">=2.16.4" },
     { name = "supabase", specifier = ">=2.34.1" },
+    { name = "supplier", editable = "packages/supplier" },
 ]
 
 [package.metadata.requires-dev]
@@ -2412,6 +2414,7 @@ name = "worker"
 version = "0.1.0"
 source = { editable = "packages/worker" }
 dependencies = [
+    { name = "db" },
     { name = "pydantic" },
     { name = "pydantic-settings" },
     { name = "queue" },
@@ -2427,6 +2430,7 @@ dev = [
 
 [package.metadata]
 requires-dist = [
+    { name = "db", editable = "packages/db" },
     { name = "pydantic", specifier = ">=2.12.0" },
     { name = "pydantic-settings", specifier = ">=2.16.4" },
     { name = "queue", editable = "packages/queue" },

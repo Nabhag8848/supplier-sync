@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Any
 
@@ -43,16 +44,23 @@ class PgmqQueue:
     def queue_name(self) -> str:
         return self._settings.name
 
-    async def send_ingest(self, message: SupplierIngestMessage) -> int:
+    async def send_ingest_batch(self, messages: Sequence[SupplierIngestMessage]) -> list[int]:
+        """Enqueue many ingest messages in one PGMQ ``send_batch`` round trip."""
+        if not messages:
+            return []
+        payload = [
+            message.model_dump(mode="json", exclude_none=True) for message in messages
+        ]
         response = await self._pgmq.rpc(
-            "send",
-            {
-                "queue_name": self.queue_name,
-                "message": message.model_dump(mode="json"),
-                "sleep_seconds": 0,
-            },
+            "send_batch",
+            {"queue_name": self.queue_name, "messages": payload},
         ).execute()
-        return _first_bigint(response.data)
+        return _bigint_rows(response.data)
+
+    async def send_ingest(self, message: SupplierIngestMessage) -> int:
+        """Enqueue a single message (one-item batch)."""
+        msg_ids = await self.send_ingest_batch([message])
+        return msg_ids[0]
 
     async def read(
         self,
@@ -77,6 +85,34 @@ class PgmqQueue:
             "archive",
             {"queue_name": self.queue_name, "message_id": message_id},
         ).execute()
+
+    async def archive_batch(self, message_ids: list[int]) -> list[int]:
+        """Archive many queue messages in one PGMQ call."""
+        if not message_ids:
+            return []
+        response = await self._pgmq.rpc(
+            "archive_batch",
+            {"queue_name": self.queue_name, "message_ids": message_ids},
+        ).execute()
+        return _bigint_rows(response.data)
+
+    async def archive_ingest_batch(self, records: list[dict[str, Any]]) -> list[int]:
+        """Merge ``ingest_processing`` onto each message, then batch archive."""
+        if not records:
+            return []
+        response = await self._pgmq.rpc(
+            "archive_ingest_batch",
+            {"queue_name": self.queue_name, "records": records},
+        ).execute()
+        return _bigint_rows(response.data)
+
+
+def _bigint_rows(data: object) -> list[int]:
+    if data is None:
+        return []
+    if isinstance(data, list):
+        return [int(value) for value in data]
+    return [int(data)]
 
 
 def _first_bigint(data: object) -> int:

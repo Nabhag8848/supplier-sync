@@ -11,6 +11,8 @@ Supabase helpers for API / workers (not wired into `packages/api` yet).
 
 Schema SQL: `supabase/migrations/`.
 
+**Repositories:** `ProductRepository.upsert_many` returns `UpsertManyResult` with per-row `UpsertItemResult` (`outcome`, `skip_reason`, timestamps) from `supplier_sync.upsert_products_batch` (newer-wins on `source_updated_at`).
+
 ```bash
 uv run --package db pytest packages/db/tests
 ```

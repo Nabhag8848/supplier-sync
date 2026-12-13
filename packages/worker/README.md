@@ -1,6 +1,6 @@
 # worker
 
-Poll PGMQ `supplier_ingest`, read up to `WORKER_BATCH_SIZE` messages per tick, print payload summary, archive. v0: no DB upsert or validation.
+Poll PGMQ `supplier_ingest`, read up to `WORKER_BATCH_SIZE` messages per tick, `ProductRepository.upsert_many` (in `packages/db`, newer-wins via `supplier_sync.upsert_products_batch`), `archive_batch` on PGMQ, then print each row.
 
 ```bash
 uv run --package worker worker-dev

@@ -1,9 +1,11 @@
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass, field
 from uuid import UUID
 
 import pytest
+from db.repositories import UpsertItemResult, UpsertManyResult, UpsertOutcome
 from supplier.factories import SupplierProductFactory
 from supplier.models import SupplierIngestMessage
 from supplier_queue import ReceivedMessage
@@ -21,8 +23,38 @@ class FakeQueue:
         self.read_batch_size = batch_size
         return self._messages
 
-    async def archive(self, message_id: int) -> None:
-        self.archived.append(message_id)
+    archived_records: list[dict[str, object]] = field(default_factory=list)
+
+    async def archive_ingest_batch(self, records: list[dict[str, object]]) -> list[int]:
+        self.archived_records.extend(records)
+        ids = [int(record["message_id"]) for record in records]
+        self.archived.extend(ids)
+        return ids
+
+
+@dataclass
+class FakeProductRepository:
+    stored: list[SupplierIngestMessage] = field(default_factory=list)
+
+    async def upsert_many(self, messages: Sequence[SupplierIngestMessage]) -> UpsertManyResult:
+        self.stored.extend(messages)
+        n = len(messages)
+        items = tuple(
+            UpsertItemResult(
+                supplier_id=message.supplier_id,
+                source_id=message.product.id,
+                outcome=UpsertOutcome.INSERTED,
+            )
+            for message in messages
+        )
+        return UpsertManyResult(
+            attempted=n,
+            inserted=n,
+            updated=0,
+            skipped_stale=0,
+            skipped_identical=0,
+            items=items,
+        )
 
 
 @pytest.mark.asyncio
@@ -36,12 +68,17 @@ async def test_poll_once_reads_batch_prints_and_archives(capsys: pytest.CaptureF
         ],
     )
     settings = WorkerSettings(batch_size=10)
+    product_repo = FakeProductRepository()
 
-    count = await poll_once(settings=settings, queue=queue)
+    count = await poll_once(settings=settings, queue=queue, product_repo=product_repo)
 
     assert count == 1
     assert queue.read_batch_size == 10
     assert queue.archived == [42]
+    assert queue.archived_records[0]["message_id"] == 42
+    assert queue.archived_records[0]["outcome"] == "inserted"
+    assert len(product_repo.stored) == 1
+    assert product_repo.stored[0].product.id == "sku-1"
     out = capsys.readouterr().out
     assert "msg_id=42" in out
     assert "product_id=sku-1" in out
