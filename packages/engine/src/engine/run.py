@@ -11,6 +11,7 @@ from supplier_queue import PgmqQueue
 
 from engine.fetch_enqueue import fetch_and_enqueue
 from engine.settings import EngineSettings, get_engine_settings
+from engine.supplier_http import SupplierError, SupplierUnavailableExceeded
 
 
 async def serve(*, settings: EngineSettings | None = None) -> None:
@@ -20,7 +21,13 @@ async def serve(*, settings: EngineSettings | None = None) -> None:
         queue = await PgmqQueue.connect()
 
         async def tick() -> None:
-            await fetch_and_enqueue(settings=resolved, http=http, queue=queue)
+            try:
+                await fetch_and_enqueue(settings=resolved, http=http, queue=queue)
+            except SupplierUnavailableExceeded as exc:
+                print(f"supplier fetch incomplete: {exc}", flush=True)
+            except SupplierError as exc:
+                print(f"supplier fetch failed: {exc}", flush=True)
+                raise
 
         scheduler = AsyncIOScheduler(
             executors={"default": AsyncIOExecutor()},

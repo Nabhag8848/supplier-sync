@@ -76,3 +76,14 @@ uv run --package worker pytest packages/worker/tests
 ```
 
 Uses `WORKER_BATCH_SIZE` (default 10) and `SUPPLIER_QUEUE_*` / `SUPABASE_SECRET_KEY` from `.env`.
+
+## Cursor agent skills
+
+Project skills live under `.agents/skills/` (Supabase, uv, Terraform, FastAPI/Pydantic, typed Python, docs). Versions are pinned in `skills-lock.json`.
+
+```bash
+npx skills install -y -a cursor   # restore after clone
+npx skills list                   # inspect what is linked for Cursor
+```
+
+Vendor catalogs: [Supabase AI skills](https://supabase.com/docs/guides/getting-started/ai-skills), [astral-sh/agent-plugins](https://github.com/astral-sh/agent-plugins), [hashicorp/agent-skills](https://github.com/hashicorp/agent-skills), [pydantic/skills](https://github.com/pydantic/skills), [fastapi/fastapi](https://github.com/fastapi/fastapi) (`.agents/skills/fastapi`).

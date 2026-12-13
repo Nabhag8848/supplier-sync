@@ -115,18 +115,6 @@ def _bigint_rows(data: object) -> list[int]:
     return [int(data)]
 
 
-def _first_bigint(data: object) -> int:
-    if isinstance(data, list):
-        if not data:
-            msg = "pgmq_public.send returned no message id"
-            raise RuntimeError(msg)
-        return int(data[0])
-    if data is None:
-        msg = "pgmq_public.send returned no message id"
-        raise RuntimeError(msg)
-    return int(data)
-
-
 def _row_to_received(row: dict[str, Any]) -> ReceivedMessage:
     return ReceivedMessage(
         message_id=int(row["msg_id"]),

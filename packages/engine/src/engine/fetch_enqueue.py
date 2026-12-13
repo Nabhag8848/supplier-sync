@@ -5,8 +5,7 @@ from supplier.models import SupplierIngestMessage, SupplierProduct
 from supplier_queue import PgmqQueue
 
 from engine.settings import EngineSettings
-
-SEARCH_PATH = "/v1/products/search"
+from engine.supplier_http import SupplierSearchFetcher
 
 
 def log_enqueued(*, msg_id: int, message: SupplierIngestMessage) -> None:
@@ -25,18 +24,18 @@ async def fetch_and_enqueue(
     queue: PgmqQueue,
 ) -> None:
     """Paginate supplier search and enqueue one PGMQ message per catalog row."""
+    fetcher = SupplierSearchFetcher(http)
     page_token: str | None = None
+
     while True:
         params: dict[str, object] = {"page_size": settings.page_size}
         if page_token is not None:
             params["page_token"] = page_token
 
-        response = await http.get(SEARCH_PATH, params=params)
+        response = await fetcher.fetch_page(params)
         body = response.json()
         page_messages: list[SupplierIngestMessage] = []
         for item in body["items"]:
-            # Coerce JSON scalars to model field types before queue dump; worker owns
-            # business validation / skip accounting.
             product = SupplierProduct.model_validate(item)
             page_messages.append(
                 SupplierIngestMessage.from_search_item(
@@ -51,6 +50,3 @@ async def fetch_and_enqueue(
         page_token = body.get("next_page_token")
         if page_token is None:
             break
-
-
-__all__ = ["SEARCH_PATH", "fetch_and_enqueue", "log_enqueued"]
