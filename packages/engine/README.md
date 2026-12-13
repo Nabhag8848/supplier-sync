@@ -1,18 +1,19 @@
 # engine
 
-Fetch supplier search → enqueue `SupplierIngestMessage` on PGMQ. Scheduler and HTTP client are added incrementally.
+Fetch supplier search (paginated) → map each row to `SupplierIngestMessage` → PGMQ `send_ingest`. v0: no validation, retries, or import tracking in the engine.
 
-| Env                  | Default                                            |
-| -------------------- | -------------------------------------------------- |
-| `ENGINE_SUPPLIER_ID` | Logitech seed UUID (`supabase/seed.sql` `…440001`) |
-
-```python
-from engine import EngineSettings, get_engine_settings
-
-settings = get_engine_settings()
-settings.supplier_id  # uuid.UUID — FK into supplier_sync.suppliers
+```bash
+# supplier_api on :8001, Supabase up, .env filled (SUPABASE_SECRET_KEY for PGMQ)
+uv run --package engine engine-dev
 ```
 
-Enqueue via `supplier.SupplierIngestMessage` + `PgmqQueue.send_ingest`. DB upserts, skip reasons, and newer-wins belong in the **worker**.
+| Env                              | Default                                            |
+| -------------------------------- | -------------------------------------------------- |
+| `ENGINE_SUPPLIER_ID`             | Logitech seed UUID (`supabase/seed.sql` `…440001`) |
+| `SUPPLIER_BASE_URL`              | `http://127.0.0.1:8001`                            |
+| `ENGINE_IMPORT_INTERVAL_SECONDS` | `300`                                              |
+| `ENGINE_PAGE_SIZE`               | `20` (max 100 per supplier API)                    |
+
+Uses `AsyncIOScheduler`: one immediate fetch on startup, then repeat on the interval (`max_instances=1`). DB upserts, validation, and skip reasons belong in the **worker**.
 
 `EngineSettings` loads repo-root `.env` when present (same pattern as `packages/db` / `packages/queue`).

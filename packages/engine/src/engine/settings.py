@@ -23,6 +23,12 @@ class EngineSettings(BaseSettings):
     )
 
     supplier_id: UUID = Field(default=LOGITECH_SUPPLIER_ID)
+    supplier_base_url: str = Field(
+        default="http://127.0.0.1:8001",
+        validation_alias="SUPPLIER_BASE_URL",
+    )
+    import_interval_seconds: int = Field(default=300, ge=1)
+    page_size: int = Field(default=20, ge=1, le=100)
 
     @classmethod
     def settings_customise_sources(

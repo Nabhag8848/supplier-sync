@@ -53,6 +53,9 @@ uv run --package api api-dev
 # Mock external supplier (port 8001 — `uv run --package supplier_api supplier-api-dev`; SUPPLIER_BASE_URL in .env)
 uv run --package supplier_api supplier-api-dev
 
+# Import engine (fetch supplier → PGMQ enqueue)
+uv run --package engine engine-dev
+
 uv run --package api pytest packages/api/tests
 uv run --package supplier_api pytest packages/supplier_api/tests
 uv run --package db pytest packages/db/tests
