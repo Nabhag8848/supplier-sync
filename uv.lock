@@ -66,21 +66,29 @@ name = "api"
 version = "0.1.0"
 source = { editable = "packages/api" }
 dependencies = [
+    { name = "db" },
     { name = "fastapi", extra = ["standard"] },
+    { name = "supplier" },
 ]
 
 [package.dev-dependencies]
 dev = [
     { name = "pytest" },
+    { name = "pytest-asyncio" },
     { name = "ruff" },
 ]
 
 [package.metadata]
-requires-dist = [{ name = "fastapi", extras = ["standard"], specifier = ">=0.167.0" }]
+requires-dist = [
+    { name = "db", editable = "packages/db" },
+    { name = "fastapi", extras = ["standard"], specifier = ">=0.167.0" },
+    { name = "supplier", editable = "packages/supplier" },
+]
 
 [package.metadata.requires-dev]
 dev = [
     { name = "pytest", specifier = ">=9.2.0" },
+    { name = "pytest-asyncio", specifier = ">=0.25.0" },
     { name = "ruff", specifier = ">=0.17.7" },
 ]
 

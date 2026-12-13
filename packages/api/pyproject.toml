@@ -5,8 +5,14 @@ description = "Add your description here"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
+    "db",
     "fastapi[standard]>=0.167.0",
+    "supplier",
 ]
+
+[tool.uv.sources]
+db = { workspace = true }
+supplier = { workspace = true }
 
 [project.scripts]
 # Unique name — workspace installs one `.venv/bin/*` per script; both packages cannot use `dev`.
@@ -18,8 +24,12 @@ entrypoint = "api.main:app"
 [dependency-groups]
 dev = [
     "pytest>=9.2.0",
+    "pytest-asyncio>=0.25.0",
     "ruff>=0.17.7",
 ]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
 
 [build-system]
 requires = ["uv_build>=0.13.14,<0.14"]

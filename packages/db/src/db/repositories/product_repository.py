@@ -8,6 +8,7 @@ from typing import Any
 from uuid import UUID
 
 from supplier.models import SupplierIngestMessage
+
 from supabase import AsyncClient
 
 
@@ -52,6 +53,22 @@ class ProductRepository:
 
     def __init__(self, client: AsyncClient) -> None:
         self._supplier_sync = client.schema("supplier_sync")
+
+    async def get_by_id(self, product_id: UUID) -> dict[str, Any] | None:
+        response = await (
+            self._supplier_sync.table("products")
+            .select(
+                "id, supplier_id, source_id, name, category, price, availability, "
+                "created_at, source_created_at, source_updated_at, last_updated_at"
+            )
+            .eq("id", str(product_id))
+            .maybe_single()
+            .execute()
+        )
+        data = response.data
+        if not isinstance(data, dict):
+            return None
+        return data
 
     async def upsert_many(self, messages: Sequence[SupplierIngestMessage]) -> UpsertManyResult:
         if not messages:
