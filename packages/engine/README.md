@@ -1,6 +1,6 @@
 # engine
 
-Fetch supplier search (paginated) → map each page to `SupplierIngestMessage` rows → PGMQ `send_ingest_batch` (one RPC per page). v0: no validation, retries, or import tracking in the engine.
+Fetch supplier search (paginated) → map each page to `SupplierIngestMessage` rows → PGMQ `send_ingest_batch` (one RPC per page). Supplier HTTP retries live in `supplier_http` (`SupplierSearchFetcher`, `SupplierError` types).
 
 ```bash
 # supplier_api on :8001, Supabase up, .env filled (SUPABASE_SECRET_KEY for PGMQ)
