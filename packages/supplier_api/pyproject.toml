@@ -5,12 +5,14 @@ description = "Standalone mock external supplier HTTP API"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
+    "db",
     "fastapi[standard]>=0.167.0",
     "pydantic-settings>=2.16.4",
     "supplier",
 ]
 
 [tool.uv.sources]
+db = { workspace = true }
 supplier = { workspace = true }
 
 [tool.fastapi]

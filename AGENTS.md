@@ -30,6 +30,7 @@ No frontend.
 | `packages/supplier_api` | Standalone mock external supplier FastAPI (separate port; no Supabase/auth)                 |
 | `packages/api`          | Product/import FastAPI app; httpx client to `SUPPLIER_BASE_URL`; API tests                  |
 | `packages/db`           | Supabase helpers, DB-oriented tests                                                         |
+| `packages/queue`        | Shared `PgmqQueue` (API enqueue + worker dequeue) over `pgmq_public`                        |
 | `supabase/migrations/`  | Versioned DDL, RLS policies                                                                 |
 | `supabase/seed.sql`     | Dev seed data (runs on `supabase db reset`)                                                 |
 

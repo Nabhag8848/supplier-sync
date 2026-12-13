@@ -25,7 +25,7 @@ def test_db_settings_legacy_service_role_alias(monkeypatch: pytest.MonkeyPatch) 
 def test_db_settings_requires_env(
     monkeypatch: pytest.MonkeyPatch, tmp_path: object,
 ) -> None:
-    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr("db.settings.repo_root", lambda: tmp_path)
     monkeypatch.delenv("SUPABASE_URL", raising=False)
     monkeypatch.delenv("SUPABASE_PUBLISHABLE_KEY", raising=False)
     monkeypatch.delenv("SUPABASE_SECRET_KEY", raising=False)
