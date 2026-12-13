@@ -30,7 +30,7 @@ No frontend.
 | `packages/api/src/api/supplier/` | Supplier DTOs, HTTP client, Polyfactory/Faker factories (no separate mock/contract packages) |
 | `packages/db`                    | Supabase helpers, DB-oriented tests                                                          |
 | `supabase/migrations/`           | Versioned DDL, RLS policies                                                                  |
-| `supabase/seed.sql`              | Local dev seed data                                                                          |
+| `supabase/seed.sql`              | Dev seed data (runs on `supabase db reset`)                                                  |
 
 ## Quick commands
 
@@ -42,7 +42,7 @@ uv sync --all-packages --all-groups
 
 # Database (after: brew install supabase/tap/supabase, supabase start)
 cp .env.example .env   # fill keys after supabase start — needed for packages/db
-supabase db reset      # migrations + seed.sql
+supabase db reset      # migrations
 
 # API
 uv run --package api fastapi dev

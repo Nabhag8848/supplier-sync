@@ -19,7 +19,7 @@ Schema is defined in **`supabase/migrations/`** (PostgreSQL DDL). Apply locally:
 ```bash
 brew install supabase/tap/supabase   # if needed
 supabase start
-supabase db reset                    # migrations + seed.sql
+supabase db reset                    # applies migrations/
 ```
 
 Deploy to cloud: `supabase login` → `supabase link` → `supabase db push --remote`
@@ -27,7 +27,7 @@ Deploy to cloud: `supabase login` → `supabase link` → `supabase db push --re
 | Path                   | Purpose                                                  |
 | ---------------------- | -------------------------------------------------------- |
 | `supabase/migrations/` | Versioned schema changes                                 |
-| `supabase/seed.sql`    | Local dev seed data                                      |
+| `supabase/seed.sql`    | Dev seed data (suppliers; applied on `supabase db reset`) |
 | `packages/db`          | Supabase helpers (wire into api when you need DB routes) |
 
 ## API (`packages/api`)
