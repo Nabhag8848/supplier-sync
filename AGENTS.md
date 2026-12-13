@@ -1,0 +1,66 @@
+# AGENTS.md
+
+## Project
+
+**supplier-sync** — Backend for **External Supplier Data Integration** (technical assessment). The service pulls product data from external suppliers, validates and upserts into PostgreSQL (Supabase), tracks import operations, and enforces multi-tenant isolation per organisation.
+
+## Before implementing
+
+Read these in full — they are the source of truth for requirements and checklist:
+
+1. [`.agents/skills/supplier-sync-assessment/SKILL.md`](.agents/skills/supplier-sync-assessment/SKILL.md)
+2. [`.agents/skills/supplier-sync-assessment/references/assessment-spec.md`](.agents/skills/supplier-sync-assessment/references/assessment-spec.md)
+
+Record architecture choices, task completion, and open questions in the skill’s **Decisions / progress** section (not scattered across random docs).
+
+## Tech stack
+
+- **Python** — workspace managed with **uv**
+- **FastAPI** — REST API (`packages/api`)
+- **Supabase** — local/cloud Postgres, migrations, RLS
+- **PostgreSQL** — schema and policies in `supabase/migrations/`
+
+No frontend.
+
+## Repository layout
+
+| Path | Purpose |
+|------|---------|
+| `packages/api` | FastAPI app, routes, import logic, API tests |
+| `packages/db` | Supabase helpers, DB-oriented tests |
+| `supabase/migrations/` | Versioned DDL, RLS policies |
+| `supabase/seed.sql` | Local dev seed data |
+
+## Quick commands
+
+From repo root (see `README.md` for detail):
+
+```bash
+# Dependencies (api + db dev tools)
+uv sync --all-packages --all-groups
+
+# Database (after: brew install supabase/tap/supabase, supabase start)
+cp .env.example .env   # fill keys after supabase start — needed for packages/db
+supabase db reset      # migrations + seed.sql
+
+# API
+uv run --package api fastapi dev
+uv run --package api pytest packages/api/tests
+uv run --package db pytest packages/db/tests
+```
+
+`GET /health` and `/docs` on the API when dev server is running.
+
+## Implementation priorities
+
+Align with the assessment spec and skill checklist:
+
+1. **Reliable upserts** — Natural key: organisation + supplier + external product id; **newer-wins** only; document concurrent import behavior.
+2. **RLS / org isolation** — Auth-derived organisation; never trust org id from untrusted request fields; cross-org denial tests.
+3. **Retries & failures** — Limited retries for transient supplier errors; permanent failures recorded with clear distinction.
+4. **Import tracking** — Import id, org, supplier, timestamps, status (`Pending` / `Processing` / `Completed` / `Failed`), counts, errors; authorized status API; crash recovery design note.
+5. **Tests** — Success, duplicates/stale data, invalid records, API failures, unauthorized access; brief production readiness notes.
+
+## Agent skills in this repo
+
+Additional skills under `.agents/skills/` (FastAPI, Supabase, pytest, uv, etc.) can be used when relevant; the **supplier-sync-assessment** skill is mandatory for assessment work.
