@@ -26,14 +26,10 @@ From the repo root (separate port from the main API):
 
 ```bash
 cp .env.example .env   # optional: tune SUPPLIER_API_* knobs
-uv run --package supplier_api fastapi dev --port 8001
+uv run --package supplier_api dev    # http://127.0.0.1:8001 (SUPPLIER_API_PORT)
 ```
 
-Point the main app at this service (also in `.env.example` as `SUPPLIER_BASE_URL`):
-
-```bash
-export SUPPLIER_BASE_URL=http://127.0.0.1:8001
-```
+Point the main app at this service (`.env.example` → `SUPPLIER_BASE_URL=http://127.0.0.1:8001`):
 
 ### Environment
 

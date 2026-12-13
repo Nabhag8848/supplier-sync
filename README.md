@@ -24,31 +24,31 @@ supabase db reset                    # applies migrations/
 
 Deploy to cloud: `supabase login` → `supabase link` → `supabase db push --remote`
 
-| Path                   | Purpose                                                  |
-| ---------------------- | -------------------------------------------------------- |
-| `supabase/migrations/` | Versioned schema changes                                 |
-| `supabase/seed.sql`    | Dev seed data (suppliers; applied on `supabase db reset`) |
-| `packages/db`          | Supabase helpers (wire into api when you need DB routes) |
-| `packages/supplier`    | Shared supplier contract (models, factories)             |
-| `packages/supplier_api`| Mock external supplier API (separate process/port)       |
+| Path                    | Purpose                                                   |
+| ----------------------- | --------------------------------------------------------- |
+| `supabase/migrations/`  | Versioned schema changes                                  |
+| `supabase/seed.sql`     | Dev seed data (suppliers; applied on `supabase db reset`) |
+| `packages/db`           | Supabase helpers (wire into api when you need DB routes)  |
+| `packages/supplier`     | Shared supplier contract (models, factories)              |
+| `packages/supplier_api` | Mock external supplier API (separate process/port)        |
 
 ## API (`packages/api`)
 
 ```bash
-uv run --package api fastapi dev
+uv run --package api dev                 # port 8000 (see API_PORT in .env.example)
 uv run --package api pytest packages/api/tests
 uv run --package db pytest packages/db/tests
 ```
 
-`GET /health` and `/docs` on the main app.
+`GET /health` and `/docs` at http://127.0.0.1:8000 when the dev server is running.
 
 ## Mock supplier (`packages/supplier_api`)
 
-Run on a **separate port** (example `8001`) so it behaves like an external service:
+Separate port **8001** (`SUPPLIER_API_PORT` in `.env.example`):
 
 ```bash
-uv run --package supplier_api fastapi dev --port 8001
-export SUPPLIER_BASE_URL=http://127.0.0.1:8001   # for packages/api client (when wired)
+uv run --package supplier_api dev        # port 8001
+# SUPPLIER_BASE_URL=http://127.0.0.1:8001 in .env for packages/api client (when wired)
 uv run --package supplier_api pytest packages/supplier_api/tests
 ```
 

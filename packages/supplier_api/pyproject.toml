@@ -16,6 +16,9 @@ supplier = { workspace = true }
 [tool.fastapi]
 entrypoint = "supplier_api.main:app"
 
+[tool.uv.scripts]
+dev = "fastapi dev --port 8001"
+
 [dependency-groups]
 dev = [
     "httpx>=0.28.0",

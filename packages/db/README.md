@@ -1,11 +1,15 @@
 # db
 
-Supabase helpers for api / workers (not wired into the API yet).
+Supabase helpers for API / workers (not wired into `packages/api` yet).
 
-- `DbSettings()` — loads `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` (see repo `.env.example`)
-- `create_supabase_async_client(settings)` — call when a route or job needs the DB
+| Function                                  | Key                        | RLS                               |
+| ----------------------------------------- | -------------------------- | --------------------------------- |
+| `create_supabase_rls_async_client`        | `SUPABASE_PUBLISHABLE_KEY` | **Enforced** (anon/authenticated) |
+| `create_supabase_bypass_rls_async_client` | `SUPABASE_SECRET_KEY`      | **Bypassed** (service_role)       |
 
-Schema SQL: `supabase/migrations/` at the repo root.
+`DbSettings()` loads from repo-root `.env` (see `.env.example`). Legacy env names `SUPABASE_ANON_KEY` and `SUPABASE_SERVICE_ROLE_KEY` are still accepted.
+
+Schema SQL: `supabase/migrations/`.
 
 ```bash
 uv run --package db pytest packages/db/tests
