@@ -20,7 +20,9 @@ class FakeQueue:
 
 
 @pytest.mark.asyncio
-async def test_fetch_and_enqueue_paginates_and_maps_supplier_id() -> None:
+async def test_fetch_and_enqueue_paginates_and_maps_supplier_id(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
     supplier_id = UUID("c9a0e840-0e29-41d4-a716-446655440001")
     settings = EngineSettings(
         supplier_id=supplier_id,
@@ -86,3 +88,7 @@ async def test_fetch_and_enqueue_paginates_and_maps_supplier_id() -> None:
     assert len(queue.sent) == 3
     assert all(m.supplier_id == supplier_id for m in queue.sent)
     assert [m.product.id for m in queue.sent] == ["a", "b", "c"]
+    out = capsys.readouterr().out
+    assert out.count("enqueued msg_id=") == 3
+    assert "product_id=a" in out
+    assert "product_id=c" in out

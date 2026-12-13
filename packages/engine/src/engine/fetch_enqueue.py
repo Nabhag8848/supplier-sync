@@ -9,6 +9,15 @@ from engine.settings import EngineSettings
 SEARCH_PATH = "/v1/products/search"
 
 
+def log_enqueued(*, msg_id: int, message: SupplierIngestMessage) -> None:
+    product = message.product
+    line = (
+        f"enqueued msg_id={msg_id} supplier_id={message.supplier_id} "
+        f"product_id={product.id} name={product.name!r}"
+    )
+    print(line, flush=True)
+
+
 async def fetch_and_enqueue(
     *,
     settings: EngineSettings,
@@ -25,16 +34,19 @@ async def fetch_and_enqueue(
         response = await http.get(SEARCH_PATH, params=params)
         body = response.json()
         for item in body["items"]:
-            product = SupplierProduct.model_construct(**item)
+            # Coerce JSON scalars to model field types (enums, Decimal, datetime) before
+            # model_dump in send_ingest; worker still owns skip/business validation.
+            product = SupplierProduct.model_validate(item)
             message = SupplierIngestMessage.from_search_item(
                 supplier_id=settings.supplier_id,
                 item=product,
             )
-            await queue.send_ingest(message)
+            msg_id = await queue.send_ingest(message)
+            log_enqueued(msg_id=msg_id, message=message)
 
         page_token = body.get("next_page_token")
         if page_token is None:
             break
 
 
-__all__ = ["SEARCH_PATH", "fetch_and_enqueue"]
+__all__ = ["SEARCH_PATH", "fetch_and_enqueue", "log_enqueued"]
