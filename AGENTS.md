@@ -24,13 +24,14 @@ No frontend.
 
 ## Repository layout
 
-| Path                             | Purpose                                                                                      |
-| -------------------------------- | -------------------------------------------------------------------------------------------- |
-| `packages/api`                   | FastAPI app, import pipeline, supplier integration, API tests                                |
-| `packages/api/src/api/supplier/` | Supplier DTOs, HTTP client, Polyfactory/Faker factories (no separate mock/contract packages) |
-| `packages/db`                    | Supabase helpers, DB-oriented tests                                                          |
-| `supabase/migrations/`           | Versioned DDL, RLS policies                                                                  |
-| `supabase/seed.sql`              | Dev seed data (runs on `supabase db reset`)                                                  |
+| Path | Purpose |
+| ---- | ------- |
+| `packages/supplier` | Shared supplier contract: Pydantic models/enums (DB-aligned), Polyfactory + Faker factories |
+| `packages/supplier_api` | Standalone mock external supplier FastAPI (separate port; no Supabase/auth) |
+| `packages/api` | Product/import FastAPI app; httpx client to `SUPPLIER_BASE_URL`; API tests |
+| `packages/db` | Supabase helpers, DB-oriented tests |
+| `supabase/migrations/` | Versioned DDL, RLS policies |
+| `supabase/seed.sql` | Dev seed data (runs on `supabase db reset`) |
 
 ## Quick commands
 
@@ -44,13 +45,18 @@ uv sync --all-packages --all-groups
 cp .env.example .env   # fill keys after supabase start — needed for packages/db
 supabase db reset      # migrations
 
-# API
+# API (main app, default port 8000)
 uv run --package api fastapi dev
+
+# Mock external supplier (default port 8001; set SUPPLIER_BASE_URL=http://127.0.0.1:8001)
+uv run --package supplier_api fastapi dev --port 8001
+
 uv run --package api pytest packages/api/tests
+uv run --package supplier_api pytest packages/supplier_api/tests
 uv run --package db pytest packages/db/tests
 ```
 
-`GET /health` and `/docs` on the API when dev server is running.
+`GET /health` and `/docs` on each app when its dev server is running.
 
 ## Implementation priorities
 

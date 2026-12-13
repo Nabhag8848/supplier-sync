@@ -19,14 +19,15 @@ Python · FastAPI · Supabase · PostgreSQL · REST (no frontend).
 
 ## Repo map
 
-| Path                             | Purpose                                                                                                 |
-| -------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| `packages/api`                   | FastAPI app, routes, import logic, tests                                                                |
-| `packages/api/src/api/supplier/` | External supplier DTOs, client, factories (Polyfactory/Faker)—**no** separate contract or mock packages |
-| `packages/db`                    | Supabase helpers                                                                                        |
-| `supabase/migrations/`           | Schema, RLS policies                                                                                    |
+| Path | Purpose |
+| ---- | ------- |
+| `packages/supplier` | Shared supplier contract: Pydantic models/enums (aligned with DB), Polyfactory + Faker factories |
+| `packages/supplier_api` | Standalone FastAPI **mock external supplier** (no Supabase/auth); in-memory catalog, scenarios |
+| `packages/api` | Product/import FastAPI app; **httpx client** to `SUPPLIER_BASE_URL` (types from `supplier`) |
+| `packages/db` | Supabase helpers |
+| `supabase/migrations/` | Schema, RLS policies |
 
-Local run: see root `README.md` (`uv sync --all-packages --all-groups`, `supabase db reset`, `uv run --package api fastapi dev`).
+Local run: see root `README.md` (`uv sync --all-packages --all-groups`, `supabase db reset`, `uv run --package api fastapi dev`, `uv run --package supplier_api fastapi dev --port 8001`).
 
 ## Task checklist
 
@@ -57,7 +58,11 @@ Implementation must **document how simultaneous imports behave** (same org/suppl
 
 <!-- Candidate: record architecture choices, task completion, and open questions here. -->
 
-- **Supplier integration layout:** Single `packages/api` package. Supplier types, HTTP client, and generated mock data live under `api/supplier/` (Pydantic models, `client.py`, `factories.py`). Tests use **Polyfactory + Faker** and/or **httpx/respx**—not separate `supplier-contract` / `mock-supplier` workspace members. Optional dev-only mock routes or an in-process fake client in the same app if needed; point `SUPPLIER_BASE_URL` at that surface or stub in tests.
+- **Supplier integration layout:** Three workspace packages:
+  - **`packages/supplier`** (`supplier`): shared contract—`enums.py`; `models/products.py`; `factories/` (`_faker.py` + `SupplierProductFactory`). Public exports in `supplier.__init__`. Models/enums aligned with `supplier_sync.products` (`source_id` ← JSON `id`, etc.).
+  - **`packages/supplier_api`**: layered mock app—`main.create_app()`; `routers/` (health, search); `services/product_search.py`; `infrastructure/catalog.py`; `config/settings.py`; `mock/` (scenarios, transient). Same HTTP surface on **separate port** (default dev `8001`): `GET /v1/products/search`, `GET /health`; scenario query/env unchanged.
+  - **`packages/api`**: product/import API only—**httpx client** calling `SUPPLIER_BASE_URL`; imports types from `supplier`; **no** mock supplier routes in the main app.
+- **Supplier API progress:** mock search endpoint, catalog store, scenarios, and `supplier_api` pytest coverage in place; **pending:** httpx client in `packages/api`, import worker, validation/skip-reason mapping.
 - **Mock data (community agent skills):** [polyfactory](../polyfactory/SKILL.md) ([litestar-org/litestar-skills](https://github.com/litestar-org/litestar-skills)), [faker-data](../faker-data/SKILL.md) ([testland/qa](https://github.com/testland/qa)). Library docs: [Polyfactory](https://polyfactory.litestar.dev/), [Faker](https://faker.readthedocs.io/en/master/). No project-owned duplicates of those skills.
 - **Concurrency docs:** Follow [postgres-worker-concurrency](../postgres-worker-concurrency/SKILL.md); record chosen strategy (conditional upsert vs advisory lock vs row lock) here once implemented.
 - **Schema (products prototype):** `20261213141300_create_products.sql` — objects live in PostgreSQL schema `supplier_sync` (UI name: supplier-sync), not `public`: `supplier_sync.products` with UUID `id`, TEXT `source_id` (external id), enums `product_category` / `product_availability`, `price >= 0`, timestamps including `last_updated_at` via trigger in `supplier_sync`. PostgREST exposes `supplier_sync` via `[api].schemas` in `supabase/config.toml`.
