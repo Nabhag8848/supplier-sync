@@ -42,6 +42,13 @@
       "source": "pydantic/skills",
       "sourceType": "github"
     },
+    "python-background-jobs": {
+      "commit": "36715e2bc3094d584612ec4cf91d290bfb526ac8",
+      "computedHash": "74b5aeceee7e46b51e1b9eafb082b3dc8134e71797e4aae4b049b04e0d0160b0",
+      "skillPath": "plugins/python-development/skills/python-background-jobs/SKILL.md",
+      "source": "wshobson/agents",
+      "sourceType": "github"
+    },
     "python-error-handling": {
       "commit": "36715e2bc3094d584612ec4cf91d290bfb526ac8",
       "computedHash": "1f1da6dd6e89c36d28660728512bcb93b17d4f210ddfa727e1b519147fea20b9",

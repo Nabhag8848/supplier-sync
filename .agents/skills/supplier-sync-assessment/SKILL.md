@@ -50,6 +50,10 @@ Local run: see root `README.md` (`uv sync --all-packages --all-groups`, `supabas
 
 Implementation must **document how simultaneous imports behave** (same org/supplier, overlapping runs, race on upsert). Code and/or README should state the chosen strategy; refine as the design solidifies.
 
+**Agent guidance:** [postgres-worker-concurrency](../postgres-worker-concurrency/SKILL.md) (newer-wins `ON CONFLICT`, advisory/`FOR UPDATE` locks, `SKIP LOCKED` for job claiming).
+
 ## Decisions / progress
 
 <!-- Candidate: record architecture choices, task completion, and open questions here. -->
+
+- **Concurrency docs:** Follow [postgres-worker-concurrency](../postgres-worker-concurrency/SKILL.md); record chosen strategy (conditional upsert vs advisory lock vs row lock) here once implemented.

@@ -64,3 +64,10 @@ Align with the assessment spec and skill checklist:
 ## Agent skills in this repo
 
 Additional skills under `.agents/skills/` (FastAPI, Supabase, pytest, uv, etc.) can be used when relevant; the **supplier-sync-assessment** skill is mandatory for assessment work.
+
+For **concurrency and worker conflicts** (asyncio vs threads vs processes, same-row Postgres races):
+
+- **[postgres-worker-concurrency](.agents/skills/postgres-worker-concurrency/SKILL.md)** — import workers, newer-wins upserts, locking patterns; start here for assessment concurrent-import documentation.
+- **[async-python-patterns](.agents/skills/async-python-patterns/SKILL.md)** — asyncio, thread pools, when to stay sync vs async in FastAPI.
+- **[python-background-jobs](.agents/skills/python-background-jobs/SKILL.md)** — background workers, idempotency, job state.
+- **[supabase-postgres-best-practices](.agents/skills/supabase-postgres-best-practices/SKILL.md)** — especially `references/lock-*.md` and `references/data-upsert.md`.
