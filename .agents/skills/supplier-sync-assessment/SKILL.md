@@ -19,11 +19,12 @@ Python · FastAPI · Supabase · PostgreSQL · REST (no frontend).
 
 ## Repo map
 
-| Path | Purpose |
-|------|---------|
-| `packages/api` | FastAPI app, routes, import logic, tests |
-| `packages/db` | Supabase helpers |
-| `supabase/migrations/` | Schema, RLS policies |
+| Path                             | Purpose                                                                                                 |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| `packages/api`                   | FastAPI app, routes, import logic, tests                                                                |
+| `packages/api/src/api/supplier/` | External supplier DTOs, client, factories (Polyfactory/Faker)—**no** separate contract or mock packages |
+| `packages/db`                    | Supabase helpers                                                                                        |
+| `supabase/migrations/`           | Schema, RLS policies                                                                                    |
 
 Local run: see root `README.md` (`uv sync --all-packages --all-groups`, `supabase db reset`, `uv run --package api fastapi dev`).
 
@@ -56,4 +57,6 @@ Implementation must **document how simultaneous imports behave** (same org/suppl
 
 <!-- Candidate: record architecture choices, task completion, and open questions here. -->
 
+- **Supplier integration layout:** Single `packages/api` package. Supplier types, HTTP client, and generated mock data live under `api/supplier/` (Pydantic models, `client.py`, `factories.py`). Tests use **Polyfactory + Faker** and/or **httpx/respx**—not separate `supplier-contract` / `mock-supplier` workspace members. Optional dev-only mock routes or an in-process fake client in the same app if needed; point `SUPPLIER_BASE_URL` at that surface or stub in tests.
+- **Mock data (community agent skills):** [polyfactory](../polyfactory/SKILL.md) ([litestar-org/litestar-skills](https://github.com/litestar-org/litestar-skills)), [faker-data](../faker-data/SKILL.md) ([testland/qa](https://github.com/testland/qa)). Library docs: [Polyfactory](https://polyfactory.litestar.dev/), [Faker](https://faker.readthedocs.io/en/master/). No project-owned duplicates of those skills.
 - **Concurrency docs:** Follow [postgres-worker-concurrency](../postgres-worker-concurrency/SKILL.md); record chosen strategy (conditional upsert vs advisory lock vs row lock) here once implemented.

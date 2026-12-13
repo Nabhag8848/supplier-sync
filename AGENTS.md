@@ -24,12 +24,13 @@ No frontend.
 
 ## Repository layout
 
-| Path | Purpose |
-|------|---------|
-| `packages/api` | FastAPI app, routes, import logic, API tests |
-| `packages/db` | Supabase helpers, DB-oriented tests |
-| `supabase/migrations/` | Versioned DDL, RLS policies |
-| `supabase/seed.sql` | Local dev seed data |
+| Path                             | Purpose                                                                                      |
+| -------------------------------- | -------------------------------------------------------------------------------------------- |
+| `packages/api`                   | FastAPI app, import pipeline, supplier integration, API tests                                |
+| `packages/api/src/api/supplier/` | Supplier DTOs, HTTP client, Polyfactory/Faker factories (no separate mock/contract packages) |
+| `packages/db`                    | Supabase helpers, DB-oriented tests                                                          |
+| `supabase/migrations/`           | Versioned DDL, RLS policies                                                                  |
+| `supabase/seed.sql`              | Local dev seed data                                                                          |
 
 ## Quick commands
 
@@ -71,3 +72,10 @@ For **concurrency and worker conflicts** (asyncio vs threads vs processes, same-
 - **[async-python-patterns](.agents/skills/async-python-patterns/SKILL.md)** — asyncio, thread pools, when to stay sync vs async in FastAPI.
 - **[python-background-jobs](.agents/skills/python-background-jobs/SKILL.md)** — background workers, idempotency, job state.
 - **[supabase-postgres-best-practices](.agents/skills/supabase-postgres-best-practices/SKILL.md)** — especially `references/lock-*.md` and `references/data-upsert.md`.
+
+For **mock supplier data** (community skills — do not hand-author duplicate SKILL.md files; pinned in `skills-lock.json`):
+
+- **[polyfactory](.agents/skills/polyfactory/SKILL.md)** — from [litestar-org/litestar-skills](https://github.com/litestar-org/litestar-skills); Pydantic `ModelFactory`, `Use`, pytest plugin. Docs: [polyfactory.litestar.dev](https://polyfactory.litestar.dev/).
+- **[faker-data](.agents/skills/faker-data/SKILL.md)** — from [testland/qa](https://github.com/testland/qa); Python `faker` providers, locales, seeds (pair with Polyfactory `Use(...)`). Docs: [faker.readthedocs.io](https://faker.readthedocs.io/en/master/).
+
+Reinstall: `npx skills add litestar-org/litestar-skills@polyfactory -a cursor` and `npx skills add testland/qa@faker-data -a cursor`.

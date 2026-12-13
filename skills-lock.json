@@ -21,6 +21,13 @@
       "source": "github/awesome-copilot",
       "sourceType": "github"
     },
+    "faker-data": {
+      "commit": "900f609d285a5c62e43a1dd19a9e64b24a463732",
+      "computedHash": "9657f8c77eb47af2ec6929b3c31de07da6a8cd48b885336dd191a47632e20b3f",
+      "skillPath": "plugins/qa-test-data/skills/faker-data/SKILL.md",
+      "source": "testland/qa",
+      "sourceType": "github"
+    },
     "fastapi": {
       "commit": "a11076c7e22a1d756f3641e7e4a8d8b4b886b229",
       "computedHash": "a5529d014b102d93a927eac9f3a04645884090d71ba728de56115a5c244a47af",
@@ -33,6 +40,13 @@
       "computedHash": "6f78e1948cc291dfc71672a87f83a02de3cec01545ed289312ce432d129ec00b",
       "skillPath": "plugins/modern-python/skills/modern-python/SKILL.md",
       "source": "trailofbits/skills",
+      "sourceType": "github"
+    },
+    "polyfactory": {
+      "commit": "c29b4a3f343ff90b44ef2fab2905a676d2d72238",
+      "computedHash": "16d218316c1cd7dbd3a5114cf458bf389a870dd4da5642ce7e2bfb3d6d12e10b",
+      "skillPath": "skills/polyfactory/SKILL.md",
+      "source": "litestar-org/litestar-skills",
       "sourceType": "github"
     },
     "pydantic": {
