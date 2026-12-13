@@ -31,7 +31,7 @@ for msg in await queue.read(batch_size=5):
     )
 ```
 
-Archived rows include optional `ingest_processing` on the message JSON (see `supplier.IngestProcessingRecord`).
+Archived rows include optional `metadata` on the message JSON (see `supplier.IngestMetadata`).
 
 ```
 

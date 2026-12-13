@@ -8,8 +8,8 @@ from pydantic import BaseModel, Field
 from supplier.models.products import SupplierProduct
 
 
-class IngestProcessingRecord(BaseModel):
-    """Worker metadata merged into the queue message body before PGMQ archive."""
+class IngestMetadata(BaseModel):
+    """Worker-written upsert outcome merged into the queue message before archive."""
 
     outcome: str
     skip_reason: str | None = None
@@ -31,7 +31,7 @@ class SupplierIngestMessage(BaseModel):
         description="FK to ``supplier_sync.suppliers.id`` (e.g. engine ``ENGINE_SUPPLIER_ID``).",
     )
     product: SupplierProduct
-    ingest_processing: IngestProcessingRecord | None = None
+    metadata: IngestMetadata | None = None
 
     @classmethod
     def from_search_item(
@@ -44,4 +44,4 @@ class SupplierIngestMessage(BaseModel):
         return cls(supplier_id=supplier_id, product=item)
 
 
-__all__ = ["IngestProcessingRecord", "SupplierIngestMessage"]
+__all__ = ["IngestMetadata", "SupplierIngestMessage"]

@@ -97,7 +97,7 @@ class PgmqQueue:
         return _bigint_rows(response.data)
 
     async def archive_ingest_batch(self, records: list[dict[str, Any]]) -> list[int]:
-        """Merge ``ingest_processing`` onto each message, then batch archive."""
+        """Merge ``metadata`` onto each message, then batch archive."""
         if not records:
             return []
         response = await self._pgmq.rpc(
