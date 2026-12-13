@@ -1,0 +1,138 @@
+{
+  "skills": {
+    "async-python-patterns": {
+      "commit": "36715e2bc3094d584612ec4cf91d290bfb526ac8",
+      "computedHash": "5ed4e3ea95b394323088b0754668d72d8d0f70905826be41bf3b440f71fa9f07",
+      "skillPath": "plugins/python-development/skills/async-python-patterns/SKILL.md",
+      "source": "wshobson/agents",
+      "sourceType": "github"
+    },
+    "create-readme": {
+      "commit": "661f6a79af554bc8dde726805b757a35b3a6224a",
+      "computedHash": "59e7a20cc6e183f31c0161a619b66f96d05656378c1cef886522b6845d33c953",
+      "skillPath": "skills/create-readme/SKILL.md",
+      "source": "github/awesome-copilot",
+      "sourceType": "github"
+    },
+    "documentation-writer": {
+      "commit": "661f6a79af554bc8dde726805b757a35b3a6224a",
+      "computedHash": "b2de0a266264b7a994d9bf1b771d3b35ab3780d16ccd658ffceb2936d3df1db6",
+      "skillPath": "skills/documentation-writer/SKILL.md",
+      "source": "github/awesome-copilot",
+      "sourceType": "github"
+    },
+    "faker-data": {
+      "commit": "900f609d285a5c62e43a1dd19a9e64b24a463732",
+      "computedHash": "9657f8c77eb47af2ec6929b3c31de07da6a8cd48b885336dd191a47632e20b3f",
+      "skillPath": "plugins/qa-test-data/skills/faker-data/SKILL.md",
+      "source": "testland/qa",
+      "sourceType": "github"
+    },
+    "fastapi": {
+      "commit": "a11076c7e22a1d756f3641e7e4a8d8b4b886b229",
+      "computedHash": "a5529d014b102d93a927eac9f3a04645884090d71ba728de56115a5c244a47af",
+      "skillPath": "fastapi/.agents/skills/fastapi/SKILL.md",
+      "source": "fastapi/fastapi",
+      "sourceType": "github"
+    },
+    "modern-python": {
+      "commit": "c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5",
+      "computedHash": "6f78e1948cc291dfc71672a87f83a02de3cec01545ed289312ce432d129ec00b",
+      "skillPath": "plugins/modern-python/skills/modern-python/SKILL.md",
+      "source": "trailofbits/skills",
+      "sourceType": "github"
+    },
+    "polyfactory": {
+      "commit": "c29b4a3f343ff90b44ef2fab2905a676d2d72238",
+      "computedHash": "16d218316c1cd7dbd3a5114cf458bf389a870dd4da5642ce7e2bfb3d6d12e10b",
+      "skillPath": "skills/polyfactory/SKILL.md",
+      "source": "litestar-org/litestar-skills",
+      "sourceType": "github"
+    },
+    "pydantic": {
+      "commit": "06d0f39341721a983bd6ac931e3629d2006ed70d",
+      "computedHash": "434540e43897b5ad8db567d7a77bd71ec0522e10134aaa23941050ca7ff7e1e7",
+      "skillPath": "skills/pydantic/SKILL.md",
+      "source": "pydantic/skills",
+      "sourceType": "github"
+    },
+    "python-background-jobs": {
+      "commit": "36715e2bc3094d584612ec4cf91d290bfb526ac8",
+      "computedHash": "74b5aeceee7e46b51e1b9eafb082b3dc8134e71797e4aae4b049b04e0d0160b0",
+      "skillPath": "plugins/python-development/skills/python-background-jobs/SKILL.md",
+      "source": "wshobson/agents",
+      "sourceType": "github"
+    },
+    "python-error-handling": {
+      "commit": "36715e2bc3094d584612ec4cf91d290bfb526ac8",
+      "computedHash": "1f1da6dd6e89c36d28660728512bcb93b17d4f210ddfa727e1b519147fea20b9",
+      "skillPath": "plugins/python-development/skills/python-error-handling/SKILL.md",
+      "source": "wshobson/agents",
+      "sourceType": "github"
+    },
+    "python-testing-patterns": {
+      "commit": "36715e2bc3094d584612ec4cf91d290bfb526ac8",
+      "computedHash": "8113c05a831d4872c9294b0df26a335c09af423ee2e23d8b9b6817b300d96796",
+      "skillPath": "plugins/python-development/skills/python-testing-patterns/SKILL.md",
+      "source": "wshobson/agents",
+      "sourceType": "github"
+    },
+    "python-type-safety": {
+      "commit": "36715e2bc3094d584612ec4cf91d290bfb526ac8",
+      "computedHash": "f993e4c721397568ebfa3f40693c768470c10bf5966fc0aa071925eaa3b61918",
+      "skillPath": "plugins/python-development/skills/python-type-safety/SKILL.md",
+      "source": "wshobson/agents",
+      "sourceType": "github"
+    },
+    "readme-optimization": {
+      "commit": "2b1c9c90204bf3feafff44060962861984aa8a9a",
+      "computedHash": "ec3e32814dc730884e1888d471dd663dbe35791963f16b04390530fd4f6e30db",
+      "skillPath": "skills/readme-optimization/SKILL.md",
+      "source": "samber/developer-relations-skills",
+      "sourceType": "github"
+    },
+    "supabase": {
+      "commit": "c9be0e931b7930f7d02126d04774d904c381e7d7",
+      "computedHash": "2fbff32fd63b7d31585cacf0ed43e5bf8d05dd20d6c0c751d256cb967a00eec1",
+      "skillPath": "skills/supabase/SKILL.md",
+      "source": "supabase/agent-skills",
+      "sourceType": "github"
+    },
+    "supabase-postgres-best-practices": {
+      "commit": "c9be0e931b7930f7d02126d04774d904c381e7d7",
+      "computedHash": "3eb972c2d7c818e544e35cc33ea8d7147d4d78ae08142ef40037b0fbac7a2505",
+      "skillPath": "skills/supabase-postgres-best-practices/SKILL.md",
+      "source": "supabase/agent-skills",
+      "sourceType": "github"
+    },
+    "terraform-style-guide": {
+      "commit": "5e30fa5c867ba6777c37e4206babfd08049c396f",
+      "computedHash": "39a686ad7d71d99e5fbead0a5cbd666c096af8d38d152f7597eb314e5b2b622c",
+      "skillPath": "plugins/terraform/skills/terraform-style-guide/SKILL.md",
+      "source": "hashicorp/agent-skills",
+      "sourceType": "github"
+    },
+    "terraform-test": {
+      "commit": "5e30fa5c867ba6777c37e4206babfd08049c396f",
+      "computedHash": "8c66c1856320d5b74eb54b89f9c2553ff7e5733bfc08135edd922830287d0c0f",
+      "skillPath": "plugins/terraform/skills/terraform-test/SKILL.md",
+      "source": "hashicorp/agent-skills",
+      "sourceType": "github"
+    },
+    "uv": {
+      "commit": "5909ea5a409ca1c5cd089c5129fcd0c3467cf67f",
+      "computedHash": "dc731173401706ae12ce2e71d1b4b088149af9f0c5b7023301e11f0a16474380",
+      "skillPath": "plugins/astral/skills/uv/SKILL.md",
+      "source": "astral-sh/agent-plugins",
+      "sourceType": "github"
+    },
+    "uv-package-manager": {
+      "commit": "36715e2bc3094d584612ec4cf91d290bfb526ac8",
+      "computedHash": "adecd8faec01ee261801680942c6a97159d73c3ae9f355568cf9426edc61c1c3",
+      "skillPath": "plugins/python-development/skills/uv-package-manager/SKILL.md",
+      "source": "wshobson/agents",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
