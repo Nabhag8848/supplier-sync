@@ -13,17 +13,19 @@ src/supplier/
   enums.py             # ProductCategory, ProductAvailability
   models/
     products.py        # SupplierProduct, ProductSearchResponse
+    ingest.py          # SupplierIngestMessage (PGMQ enqueue unit)
   factories/
     _faker.py          # Shared Faker instance + fixed seed
     products.py        # SupplierProductFactory
   catalog.py           # build_product_catalog(size) for mock API / tests
+  seed_ids.py          # Stable dev UUIDs (aligned with supabase/seed.sql)
 ```
 
 Import from the package root or submodules:
 
 ```python
 from supplier import SupplierProduct, SupplierProductFactory
-from supplier.models import ProductSearchResponse
+from supplier.models import ProductSearchResponse, SupplierIngestMessage
 from supplier.factories import SupplierProductFactory
 ```
 

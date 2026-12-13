@@ -1,0 +1,33 @@
+[project]
+name = "worker"
+version = "0.1.0"
+description = "PGMQ ingest worker (dequeue and process supplier catalog messages)"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "pydantic>=2.12.0",
+    "pydantic-settings>=2.16.4",
+    "queue",
+    "supplier",
+]
+
+[project.scripts]
+worker-dev = "worker.cli:dev"
+
+[tool.uv.sources]
+queue = { workspace = true }
+supplier = { workspace = true }
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "pytest-asyncio>=0.25.0",
+    "ruff>=0.17.7",
+]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+
+[build-system]
+requires = ["uv_build>=0.13.14,<0.14"]
+build-backend = "uv_build"

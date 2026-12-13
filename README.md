@@ -26,13 +26,16 @@ supabase db reset                    # applies migrations/
 
 Deploy to cloud: `supabase login` → `supabase link` → `supabase db push --remote`
 
-| Path                    | Purpose                                                   |
-| ----------------------- | --------------------------------------------------------- |
-| `supabase/migrations/`  | Versioned schema changes                                  |
-| `supabase/seed.sql`     | Dev seed data (suppliers; applied on `supabase db reset`) |
-| `packages/db`           | Supabase helpers (wire into api when you need DB routes)  |
-| `packages/supplier`     | Shared supplier contract (models, factories)              |
-| `packages/supplier_api` | Mock external supplier API (separate process/port)        |
+| Path                    | Purpose                                                     |
+| ----------------------- | ----------------------------------------------------------- |
+| `supabase/migrations/`  | Versioned schema changes                                    |
+| `supabase/seed.sql`     | Dev seed data (suppliers; applied on `supabase db reset`)   |
+| `packages/db`           | Supabase helpers (wire into api when you need DB routes)    |
+| `packages/supplier`     | Shared supplier contract (models, factories)                |
+| `packages/supplier_api` | Mock external supplier API (separate process/port)          |
+| `packages/queue`        | PGMQ client (`SupplierIngestMessage` / `send_ingest`)       |
+| `packages/engine`       | Fetch/enqueue engine (`uv run --package engine engine-dev`) |
+| `packages/worker`       | Ingest worker (`uv run --package worker worker-dev`)        |
 
 ## API (`packages/api`)
 
@@ -55,3 +58,21 @@ uv run --package supplier_api pytest packages/supplier_api/tests
 ```
 
 See `packages/supplier_api/README.md` for `scenario` knobs and env vars.
+
+## Import engine (`packages/engine`)
+
+```bash
+uv run --package engine engine-dev
+uv run --package engine pytest packages/engine/tests
+```
+
+Needs `SUPPLIER_BASE_URL`, `SUPABASE_SECRET_KEY`, and `SUPPLIER_QUEUE_*` in `.env` when enqueueing to local PGMQ.
+
+## Ingest worker (`packages/worker`)
+
+```bash
+uv run --package worker worker-dev
+uv run --package worker pytest packages/worker/tests
+```
+
+Uses `WORKER_BATCH_SIZE` (default 10) and `SUPPLIER_QUEUE_*` / `SUPABASE_SECRET_KEY` from `.env`.
