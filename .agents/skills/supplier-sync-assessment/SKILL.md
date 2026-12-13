@@ -19,15 +19,15 @@ Python · FastAPI · Supabase · PostgreSQL · REST (no frontend).
 
 ## Repo map
 
-| Path | Purpose |
-| ---- | ------- |
-| `packages/supplier` | Shared supplier contract: Pydantic models/enums (aligned with DB), Polyfactory + Faker factories |
-| `packages/supplier_api` | Standalone FastAPI **mock external supplier** (no Supabase/auth); in-memory catalog, scenarios |
-| `packages/api` | Product/import FastAPI app; **httpx client** to `SUPPLIER_BASE_URL` (types from `supplier`) |
-| `packages/db` | Supabase helpers |
-| `supabase/migrations/` | Schema, RLS policies |
+| Path                    | Purpose                                                                                          |
+| ----------------------- | ------------------------------------------------------------------------------------------------ |
+| `packages/supplier`     | Shared supplier contract: Pydantic models/enums (aligned with DB), Polyfactory + Faker factories |
+| `packages/supplier_api` | Standalone FastAPI **mock external supplier** (no Supabase/auth); in-memory catalog, scenarios   |
+| `packages/api`          | Product/import FastAPI app; **httpx client** to `SUPPLIER_BASE_URL` (types from `supplier`)      |
+| `packages/db`           | Supabase helpers                                                                                 |
+| `supabase/migrations/`  | Schema, RLS policies                                                                             |
 
-Local run: see root `README.md` (`uv sync --all-packages --all-groups`, `supabase db reset`, `uv run --package api fastapi dev`, `uv run --package supplier_api fastapi dev --port 8001`).
+Local run: see root `README.md` (`uv sync --all-packages --all-groups`, `supabase db reset`, `uv run --package api dev` on port 8000, `uv run --package supplier_api dev` on port 8001).
 
 ## Task checklist
 
@@ -60,7 +60,7 @@ Implementation must **document how simultaneous imports behave** (same org/suppl
 
 - **Supplier integration layout:** Three workspace packages:
   - **`packages/supplier`** (`supplier`): shared contract—`enums.py`; `models/products.py`; `factories/` (`_faker.py` + `SupplierProductFactory`). Public exports in `supplier.__init__`. Models/enums aligned with `supplier_sync.products` (`source_id` ← JSON `id`, etc.).
-  - **`packages/supplier_api`**: layered mock app—`main.create_app()`; `routers/` (health, search); `services/product_search.py`; `infrastructure/catalog.py`; `config/settings.py`; `mock/` (scenarios, transient). Same HTTP surface on **separate port** (default dev `8001`): `GET /v1/products/search`, `GET /health`; scenario query/env unchanged.
+  - **`packages/supplier_api`**: layered mock app—`main.create_app()`; `routers/` (health, search); `services/product_search.py`; `infrastructure/catalog.py`; `config/settings.py`; `mock/` (scenarios, transient). Dev server port **8001** (`uv run --package supplier_api dev`): `GET /v1/products/search`, `GET /health`; scenario query/env unchanged.
   - **`packages/api`**: product/import API only—**httpx client** calling `SUPPLIER_BASE_URL`; imports types from `supplier`; **no** mock supplier routes in the main app.
 - **Supplier API progress:** mock search endpoint, catalog store, scenarios, and `supplier_api` pytest coverage in place; **pending:** httpx client in `packages/api`, import worker, validation/skip-reason mapping.
 - **Mock data (community agent skills):** [polyfactory](../polyfactory/SKILL.md) ([litestar-org/litestar-skills](https://github.com/litestar-org/litestar-skills)), [faker-data](../faker-data/SKILL.md) ([testland/qa](https://github.com/testland/qa)). Library docs: [Polyfactory](https://polyfactory.litestar.dev/), [Faker](https://faker.readthedocs.io/en/master/). No project-owned duplicates of those skills.

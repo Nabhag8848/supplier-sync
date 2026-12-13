@@ -24,14 +24,14 @@ No frontend.
 
 ## Repository layout
 
-| Path | Purpose |
-| ---- | ------- |
-| `packages/supplier` | Shared supplier contract: Pydantic models/enums (DB-aligned), Polyfactory + Faker factories |
-| `packages/supplier_api` | Standalone mock external supplier FastAPI (separate port; no Supabase/auth) |
-| `packages/api` | Product/import FastAPI app; httpx client to `SUPPLIER_BASE_URL`; API tests |
-| `packages/db` | Supabase helpers, DB-oriented tests |
-| `supabase/migrations/` | Versioned DDL, RLS policies |
-| `supabase/seed.sql` | Dev seed data (runs on `supabase db reset`) |
+| Path                    | Purpose                                                                                     |
+| ----------------------- | ------------------------------------------------------------------------------------------- |
+| `packages/supplier`     | Shared supplier contract: Pydantic models/enums (DB-aligned), Polyfactory + Faker factories |
+| `packages/supplier_api` | Standalone mock external supplier FastAPI (separate port; no Supabase/auth)                 |
+| `packages/api`          | Product/import FastAPI app; httpx client to `SUPPLIER_BASE_URL`; API tests                  |
+| `packages/db`           | Supabase helpers, DB-oriented tests                                                         |
+| `supabase/migrations/`  | Versioned DDL, RLS policies                                                                 |
+| `supabase/seed.sql`     | Dev seed data (runs on `supabase db reset`)                                                 |
 
 ## Quick commands
 
@@ -45,11 +45,11 @@ uv sync --all-packages --all-groups
 cp .env.example .env   # fill keys after supabase start — needed for packages/db
 supabase db reset      # migrations
 
-# API (main app, default port 8000)
-uv run --package api fastapi dev
+# API (main app, port 8000 — `uv run --package api dev`)
+uv run --package api dev
 
-# Mock external supplier (default port 8001; set SUPPLIER_BASE_URL=http://127.0.0.1:8001)
-uv run --package supplier_api fastapi dev --port 8001
+# Mock external supplier (port 8001 — `uv run --package supplier_api dev`; SUPPLIER_BASE_URL in .env)
+uv run --package supplier_api dev
 
 uv run --package api pytest packages/api/tests
 uv run --package supplier_api pytest packages/supplier_api/tests

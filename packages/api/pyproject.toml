@@ -11,6 +11,9 @@ dependencies = [
 [tool.fastapi]
 entrypoint = "api.main:app"
 
+[tool.uv.scripts]
+dev = "fastapi dev --port 8000"
+
 [dependency-groups]
 dev = [
     "pytest>=9.2.0",
