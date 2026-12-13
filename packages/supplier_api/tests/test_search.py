@@ -1,10 +1,9 @@
 from collections.abc import Generator
-from datetime import UTC, datetime
+from datetime import datetime
 
 import pytest
 from fastapi.testclient import TestClient
 from pydantic import ValidationError
-
 from supplier.models import SupplierProduct
 from supplier_api.infrastructure.catalog import CatalogStore, reset_catalog
 from supplier_api.main import app

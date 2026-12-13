@@ -1,4 +1,4 @@
-"""Supabase PGMQ helpers — shared by API (enqueue) and workers (dequeue)."""
+"""Supabase PGMQ helpers — shared by engine (enqueue) and workers (dequeue)."""
 
 from supplier.models import SupplierIngestMessage
 

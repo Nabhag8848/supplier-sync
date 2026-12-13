@@ -3,7 +3,6 @@ from datetime import UTC, datetime
 
 import pytest
 from fastapi.testclient import TestClient
-
 from supplier.factories import SupplierProductFactory
 from supplier_api.infrastructure.catalog import CatalogStore, reset_catalog
 from supplier_api.main import app

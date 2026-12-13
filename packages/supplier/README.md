@@ -18,6 +18,7 @@ src/supplier/
     _faker.py          # Shared Faker instance + fixed seed
     products.py        # SupplierProductFactory
   catalog.py           # build_product_catalog(size) for mock API / tests
+  seed_ids.py          # Stable dev UUIDs (aligned with supabase/seed.sql)
 ```
 
 Import from the package root or submodules:

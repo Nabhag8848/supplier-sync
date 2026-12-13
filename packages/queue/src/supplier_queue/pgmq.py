@@ -5,10 +5,9 @@ from typing import Any
 
 from db.client import create_supabase_bypass_rls_async_client
 from db.settings import DbSettings
-from supabase import AsyncClient
-
 from supplier.models import SupplierIngestMessage
 
+from supabase import AsyncClient
 from supplier_queue.messages import parse_payload
 from supplier_queue.settings import QueueSettings, get_queue_settings
 
@@ -23,7 +22,7 @@ class ReceivedMessage:
 class PgmqQueue:
     """Minimal Supabase PGMQ client (``pgmq_public`` send / read / archive).
 
-    Use from workers and API via ``await PgmqQueue.connect()`` (service_role).
+    Use from engine/workers via ``await PgmqQueue.connect()`` (service_role).
     """
 
     def __init__(self, client: AsyncClient, settings: QueueSettings | None = None) -> None:

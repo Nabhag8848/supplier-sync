@@ -1,13 +1,16 @@
 from uuid import UUID
 
-from pydantic import Field
-from pydantic_settings import BaseSettings, PydanticBaseSettingsSource, SettingsConfigDict
-from pydantic_settings.sources import DotEnvSettingsSource
-
 from db._paths import repo_root
+from pydantic import Field
+from pydantic_settings import (
+    BaseSettings,
+    PydanticBaseSettingsSource,
+    SettingsConfigDict,
+)
+from pydantic_settings.sources import DotEnvSettingsSource
+from supplier.seed_ids import LOGITECH_SUPPLIER_ID
 
-# Dev default matches supabase/seed.sql (Logitech).
-LOGITECH_SUPPLIER_ID = UUID("c9a0e840-0e29-41d4-a716-446655440001")
+__all__ = ["LOGITECH_SUPPLIER_ID", "EngineSettings", "get_engine_settings"]
 
 
 class EngineSettings(BaseSettings):
@@ -40,6 +43,3 @@ class EngineSettings(BaseSettings):
 
 def get_engine_settings() -> EngineSettings:
     return EngineSettings()
-
-
-__all__ = ["LOGITECH_SUPPLIER_ID", "EngineSettings", "get_engine_settings"]

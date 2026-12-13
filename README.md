@@ -33,6 +33,8 @@ Deploy to cloud: `supabase login` → `supabase link` → `supabase db push --re
 | `packages/db`           | Supabase helpers (wire into api when you need DB routes)  |
 | `packages/supplier`     | Shared supplier contract (models, factories)              |
 | `packages/supplier_api` | Mock external supplier API (separate process/port)        |
+| `packages/queue`        | PGMQ client (`SupplierIngestMessage` / `send_ingest`)     |
+| `packages/engine`       | Fetch/enqueue worker scaffold (`ENGINE_SUPPLIER_ID`)      |
 
 ## API (`packages/api`)
 
